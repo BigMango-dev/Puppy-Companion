@@ -22,6 +22,8 @@
       let ignoring = true;
       let pointerDown = false;
       let lastOpen = false;
+      let lastX = -1;
+      let lastY = -1;
 
       function setIgnore(val) {
         if (ignoring === val) return;
@@ -29,14 +31,26 @@
         if (window.desktopApi) window.desktopApi.setIgnoreMouse(val);
       }
 
-      function isMenuOrModalOpen() {
+      function getShadowRoot() {
         const host = document.getElementById('puppy-companion-host');
-        const sr = host && host.shadowRoot;
+        return host && host.shadowRoot ? host.shadowRoot : null;
+      }
+
+      function isMenuOrModalOpen() {
+        const sr = getShadowRoot();
         if (!sr) return false;
         const m = sr.getElementById('pupMenu');
         if (m && !m.hidden) return true;
         if (sr.getElementById('pupPhoto')) return true;
         return false;
+      }
+
+      function isPointOverInteractive(x, y) {
+        if (x < 0 || y < 0) return false;
+        const sr = getShadowRoot();
+        if (!sr || !sr.elementFromPoint) return false;
+        const hit = sr.elementFromPoint(x, y);
+        return !!(hit && hit.closest && hit.closest(INTERACTIVE));
       }
 
       function isInteractiveEvent(e) {
@@ -50,25 +64,36 @@
       }
 
       window.addEventListener('pointerdown', (e) => {
-        if (isInteractiveEvent(e)) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (isInteractiveEvent(e) || isPointOverInteractive(lastX, lastY)) {
           pointerDown = true;
           setIgnore(false);
         }
       }, true);
 
-      window.addEventListener('pointerup', () => {
+      window.addEventListener('pointerup', (e) => {
+        lastX = e.clientX;
+        lastY = e.clientY;
         pointerDown = false;
-        setTimeout(() => {
-          if (!pointerDown && !isMenuOrModalOpen()) setIgnore(true);
-        }, 30);
+        // CRITICAL: keep mouse capture active if the cursor is STILL over the paw icon, pet, ball, or open menu
+        // so the 2nd click of a double-click NEVER falls through to the desktop!
+        const stayInteractive = isMenuOrModalOpen() || isInteractiveEvent(e) || isPointOverInteractive(lastX, lastY);
+        if (!stayInteractive) {
+          setIgnore(true);
+        } else {
+          setIgnore(false);
+        }
       }, true);
 
       window.addEventListener('pointermove', (e) => {
+        lastX = e.clientX;
+        lastY = e.clientY;
         if (pointerDown || isMenuOrModalOpen()) {
           setIgnore(false);
           return;
         }
-        setIgnore(!isInteractiveEvent(e));
+        setIgnore(!(isInteractiveEvent(e) || isPointOverInteractive(lastX, lastY)));
       }, { passive: true });
 
       setInterval(() => {
@@ -76,7 +101,7 @@
         if (open) {
           setIgnore(false);
         } else if (lastOpen && !pointerDown) {
-          setIgnore(true);
+          setIgnore(!isPointOverInteractive(lastX, lastY));
         }
         lastOpen = open;
       }, 80);

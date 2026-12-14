@@ -59,7 +59,7 @@
   var shadow = host.attachShadow({ mode: 'open' });
 
   var styleTag = document.createElement('style');
-  styleTag.textContent = "\n:host { all: initial; }\n#pupLayer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483641; overflow: hidden; }\n#pupFx { position: fixed; inset: 0; pointer-events: none; z-index: 2147483642; overflow: hidden; }\n#pupLayer.off, #pupFx.off, .pupToy.off, .pupKennel.off { display: none !important; }\n\n.pup {\n  position: absolute; left: 0; bottom: 2px; width: 86px; height: 54px;\n  will-change: transform; pointer-events: auto; cursor: grab;\n  -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none;\n  --fur: #e2742a; --fur2: #b8541a; --ear: #c9611f; --belly: #ffffff; --accent: #f9a8d4;\n}\n.pup:active { cursor: grabbing; }\n.pup.selected-pet .pupSelDot { display: block; }\n.pupSelDot {\n  display: none; position: absolute; left: 50%; top: -14px; width: 8px; height: 8px;\n  margin-left: -4px; border-radius: 50%; background: #f97316;\n  box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(249,115,22,.9); pointer-events: none;\n  animation: pupFloat 0.8s ease-in-out infinite alternate;\n}\n\n/* Dog breeds (distinct palettes + eye colors) */\n.pup.br-corgi { --fur: #e2742a; --fur2: #b8541a; --ear: #c9611f; --belly: #ffffff; --eye: #1f1f1f; }\n.pup.br-shiba { --fur: #d68c45; --fur2: #a86528; --ear: #b97233; --belly: #fff7ed; --eye: #1f1f1f; }\n.pup.br-golden { --fur: #e2ab55; --fur2: #b88533; --ear: #c99442; --belly: #fef3c7; --eye: #1f1f1f; }\n.pup.br-husky { --fur: #7c8794; --fur2: #4b5563; --ear: #5c6673; --belly: #ffffff; --eye: #38bdf8; }\n.pup.br-poodle { --fur: #f0b57d; --fur2: #c98c53; --ear: #dfa066; --belly: #fce4cb; --eye: #1f1f1f; }\n.pup.br-dachshund { --fur: #7c3f1d; --fur2: #4d240e; --ear: #5e2d13; --belly: #e6a15c; --eye: #1f1f1f; }\n.pup.br-pug { --fur: #e5cca8; --fur2: #b8986c; --ear: #262626; --belly: #f5e6cf; --eye: #1f1f1f; }\n.pup.br-dalmatian { --fur: #fbfbfb; --fur2: #d1d5db; --ear: #1f1f1f; --belly: #ffffff; --eye: #1f1f1f; }\n\n/* Cat breeds (distinct palettes + eye colors) */\n.pup.br-bsh { --fur: #8d99ae; --fur2: #64748b; --ear: #768396; --belly: #cbd5e1; --accent: #f4a5b8; --eye: #f59e0b; }\n.pup.br-munchkin { --fur: #f4a261; --fur2: #c97332; --ear: #e08743; --belly: #fff8ee; --accent: #fda4af; --eye: #eab308; }\n.pup.br-siamese { --fur: #f5ead6; --fur2: #4a3121; --ear: #4a3121; --belly: #fcf7ee; --accent: #6b4832; --eye: #38bdf8; }\n.pup.br-scottish { --fur: #ddd6ce; --fur2: #a89f96; --ear: #c4bbb2; --belly: #f5f2ee; --accent: #f9a8d4; --eye: #d97706; }\n.pup.br-mainecoon { --fur: #8c6d53; --fur2: #4a3525; --ear: #6b503b; --belly: #efe5d8; --accent: #e8b4b8; --eye: #84cc16; }\n.pup.br-persian { --fur: #f8fafc; --fur2: #cbd5e1; --ear: #e2e8f0; --belly: #ffffff; --accent: #fbcfe8; --eye: #60a5fa; }\n.pup.br-sphynx { --fur: #f2c4b3; --fur2: #d49885; --ear: #e5ad9b; --belly: #fad8cb; --accent: #f4a5ae; --eye: #22c55e; }\n.pup.br-tabby { --fur: #f59e0b; --fur2: #c2410c; --ear: #d97706; --belly: #fffbeb; --accent: #f9a8d4; --eye: #22c55e; }\n.pup.br-calico { --fur: #fffbeb; --fur2: #cbd5e1; --ear: #ea580c; --belly: #ffffff; --accent: #f9a8d4; --eye: #65a30d; }\n\n/* Monkey coats */\n.pup.br-capuchin { --fur: #784421; --fur2: #4a2810; --ear: #5e3418; --belly: #f5d0a9; --accent: #f5d0a9; }\n.pup.br-macaque { --fur: #9c7a54; --fur2: #6e5235; --ear: #7d6040; --belly: #f3dcc4; --accent: #f3dcc4; }\n.pup.br-goldenm { --fur: #d9902b; --fur2: #a16207; --ear: #b45309; --belly: #fde68a; --accent: #fde68a; }\n.pup.br-chimp { --fur: #2e2a27; --fur2: #1c1917; --ear: #3f3834; --belly: #d6b296; --accent: #d6b296; }\n\n/* Elephant coats */\n.pup.br-grey { --fur: #94a3b8; --fur2: #64748b; --ear: #7f8fa6; --belly: #cbd5e1; --accent: #fbcfe8; }\n.pup.br-blueberry { --fur: #7aa7e0; --fur2: #4b79b8; --ear: #6292cf; --belly: #dbeafe; --accent: #bfdbfe; }\n.pup.br-dumbo { --fur: #f2a7be; --fur2: #d67a98; --ear: #e88ca9; --belly: #fce7f3; --accent: #fbcfe8; }\n.pup.br-goldene { --fur: #eab354; --fur2: #b88228; --ear: #d49b3b; --belly: #fef3c7; --accent: #fde68a; }\n\n/* Full-body skin/armor overrides */\n.pup.a-hulk { --fur: #22c55e !important; --fur2: #15803d !important; --ear: #16a34a !important; --belly: #4ade80 !important; --accent: #86efac !important; }\n.pup.a-thanos { --fur: #9333ea !important; --fur2: #6b21a8 !important; --ear: #7e22ce !important; --belly: #c084fc !important; --accent: #d8b4fe !important; }\n.pup.a-ultron { --fur: #94a3b8 !important; --fur2: #475569 !important; --ear: #64748b !important; --belly: #cbd5e1 !important; --accent: #e2e8f0 !important; }\n.pup.a-panther { --fur: #18181b !important; --fur2: #09090b !important; --ear: #27272a !important; --belly: #27272a !important; --accent: #3f3f46 !important; }\n.pup.a-moonknight { --fur: #f8fafc !important; --fur2: #cbd5e1 !important; --ear: #e2e8f0 !important; --belly: #ffffff !important; --accent: #f1f5f9 !important; }\n.pup.a-galactus { --fur: #581c87 !important; --fur2: #3b0764 !important; --ear: #7e22ce !important; --belly: #a855f7 !important; --accent: #e879f9 !important; }\n\n/* Species & Breed-Specific Anatomy Visibility */\n.pup .sp-el, .pup .an-el { display: none; }\n.pup.sp-dog .sp-dog-el { display: inline; }\n.pup.sp-cat .sp-cat-el { display: inline; }\n.pup.sp-monkey .sp-monkey-el { display: inline; }\n.pup.sp-elephant .sp-elephant-el { display: inline; }\n\n/* Short-legged breeds lower torso/head/tail cleanly without breaking poses! */\n.pup.br-corgi .low-shift, .pup.br-munchkin .low-shift, .pup.br-dachshund .low-shift { transform: translateY(7px); }\n.pup.br-corgi .legBF, .pup.br-munchkin .legBF, .pup.br-dachshund .legBF { transform-origin: 34px 64px; }\n.pup.br-corgi .legBN, .pup.br-munchkin .legBN, .pup.br-dachshund .legBN { transform-origin: 38px 64px; }\n.pup.br-corgi .legFF, .pup.br-munchkin .legFF, .pup.br-dachshund .legFF { transform-origin: 72px 64px; }\n.pup.br-corgi .legFN, .pup.br-munchkin .legFN, .pup.br-dachshund .legFN { transform-origin: 76px 64px; }\n.pup.br-corgi.run .legBF, .pup.br-corgi.run .legFN, .pup.br-corgi.run .legBN, .pup.br-corgi.run .legFF,\n.pup.br-munchkin.run .legBF, .pup.br-munchkin.run .legFN, .pup.br-munchkin.run .legBN, .pup.br-munchkin.run .legFF,\n.pup.br-dachshund.run .legBF, .pup.br-dachshund.run .legFN, .pup.br-dachshund.run .legBN, .pup.br-dachshund.run .legFF { animation-duration: .22s; }\n\n/* --- DOG ANATOMY MAPPING --- */\n.pup.sp-dog.br-corgi .an-leg-short, .pup.sp-dog.br-dachshund .an-leg-short { display: inline; }\n.pup.sp-dog.br-poodle .an-leg-poodle { display: inline; }\n.pup.sp-dog.br-pug .an-leg-pug { display: inline; }\n.pup.sp-dog.br-shiba .an-leg-std, .pup.sp-dog.br-golden .an-leg-std, .pup.sp-dog.br-husky .an-leg-std, .pup.sp-dog.br-dalmatian .an-leg-std { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dtail-nub { display: inline; }\n.pup.sp-dog.br-shiba .an-dtail-curl, .pup.sp-dog.br-pug .an-dtail-curl { display: inline; }\n.pup.sp-dog.br-golden .an-dtail-plume { display: inline; }\n.pup.sp-dog.br-husky .an-dtail-bushy { display: inline; }\n.pup.sp-dog.br-poodle .an-dtail-pom { display: inline; }\n.pup.sp-dog.br-dachshund .an-dtail-slim, .pup.sp-dog.br-dalmatian .an-dtail-slim { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dbody-corgi { display: inline; }\n.pup.sp-dog.br-golden .an-dbody-golden { display: inline; }\n.pup.sp-dog.br-poodle .an-dbody-poodle { display: inline; }\n.pup.sp-dog.br-dachshund .an-dbody-sausage { display: inline; }\n.pup.sp-dog.br-pug .an-dbody-pug { display: inline; }\n.pup.sp-dog.br-shiba .an-dbody-std, .pup.sp-dog.br-husky .an-dbody-std, .pup.sp-dog.br-dalmatian .an-dbody-std { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dhead-corgi { display: inline; }\n.pup.sp-dog.br-shiba .an-dhead-shiba { display: inline; }\n.pup.sp-dog.br-husky .an-dhead-husky { display: inline; }\n.pup.sp-dog.br-poodle .an-dhead-poodle { display: inline; }\n.pup.sp-dog.br-dachshund .an-dhead-dachshund { display: inline; }\n.pup.sp-dog.br-pug .an-dhead-pug { display: inline; }\n.pup.sp-dog.br-golden .an-dhead-std, .pup.sp-dog.br-dalmatian .an-dhead-std { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dear-corgi { display: inline; }\n.pup.sp-dog.br-shiba .an-dear-shiba { display: inline; }\n.pup.sp-dog.br-golden .an-dear-flop, .pup.sp-dog.br-dalmatian .an-dear-flop { display: inline; }\n.pup.sp-dog.br-husky .an-dear-wolf { display: inline; }\n.pup.sp-dog.br-poodle .an-dear-poodle { display: inline; }\n.pup.sp-dog.br-dachshund .an-dear-longflop { display: inline; }\n.pup.sp-dog.br-pug .an-dear-button { display: inline; }\n\n/* --- CAT ANATOMY MAPPING --- */\n.pup.sp-cat.br-munchkin .an-leg-short { display: inline; }\n.pup.sp-cat.br-bsh .an-leg-plush, .pup.sp-cat.br-scottish .an-leg-plush, .pup.sp-cat.br-mainecoon .an-leg-plush, .pup.sp-cat.br-persian .an-leg-plush { display: inline; }\n.pup.sp-cat.br-siamese .an-leg-siamese { display: inline; }\n.pup.sp-cat.br-sphynx .an-leg-slim { display: inline; }\n.pup.sp-cat.br-tabby .an-leg-std, .pup.sp-cat.br-calico .an-leg-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-ctail-thick, .pup.sp-cat.br-scottish .an-ctail-thick { display: inline; }\n.pup.sp-cat.br-munchkin .an-ctail-perky { display: inline; }\n.pup.sp-cat.br-siamese .an-ctail-slim, .pup.sp-cat.br-sphynx .an-ctail-slim { display: inline; }\n.pup.sp-cat.br-mainecoon .an-ctail-plume, .pup.sp-cat.br-persian .an-ctail-plume { display: inline; }\n.pup.sp-cat.br-tabby .an-ctail-std, .pup.sp-cat.br-calico .an-ctail-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-cbody-plush, .pup.sp-cat.br-scottish .an-cbody-plush { display: inline; }\n.pup.sp-cat.br-munchkin .an-cbody-munchkin { display: inline; }\n.pup.sp-cat.br-siamese .an-cbody-sleek { display: inline; }\n.pup.sp-cat.br-mainecoon .an-cbody-mane { display: inline; }\n.pup.sp-cat.br-persian .an-cbody-fluffy { display: inline; }\n.pup.sp-cat.br-sphynx .an-cbody-sphynx { display: inline; }\n.pup.sp-cat.br-tabby .an-cbody-std, .pup.sp-cat.br-calico .an-cbody-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-chead-bsh, .pup.sp-cat.br-scottish .an-chead-bsh { display: inline; }\n.pup.sp-cat.br-siamese .an-chead-siamese { display: inline; }\n.pup.sp-cat.br-mainecoon .an-chead-mainecoon { display: inline; }\n.pup.sp-cat.br-persian .an-chead-persian { display: inline; }\n.pup.sp-cat.br-sphynx .an-chead-sphynx { display: inline; }\n.pup.sp-cat.br-munchkin .an-chead-std, .pup.sp-cat.br-tabby .an-chead-std, .pup.sp-cat.br-calico .an-chead-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-cear-small, .pup.sp-cat.br-persian .an-cear-small { display: inline; }\n.pup.sp-cat.br-scottish .an-cear-fold { display: inline; }\n.pup.sp-cat.br-siamese .an-cear-tall { display: inline; }\n.pup.sp-cat.br-mainecoon .an-cear-lynx { display: inline; }\n.pup.sp-cat.br-sphynx .an-cear-bat { display: inline; }\n.pup.sp-cat.br-munchkin .an-cear-std, .pup.sp-cat.br-tabby .an-cear-std, .pup.sp-cat.br-calico .an-cear-std { display: inline; }\n\n/* Coat pattern details & iris eyes */\n.pup .spots, .pup .tabby-stripes, .pup .calico-patches { display: none; }\n.pup.sp-dog.br-dalmatian .spots { display: inline; }\n.pup.sp-cat.br-tabby .tabby-stripes, .pup.sp-cat.br-mainecoon .tabby-stripes { display: inline; }\n.pup.sp-cat.br-calico .calico-patches { display: inline; }\n.pup.hero-active .spots, .pup.hero-active .tabby-stripes, .pup.hero-active .calico-patches { display: none !important; }\n.pup .eyeIris { display: none; }\n.pup.br-bsh .eyeIris, .pup.br-scottish .eyeIris, .pup.br-siamese .eyeIris, .pup.br-mainecoon .eyeIris,\n.pup.br-persian .eyeIris, .pup.br-sphynx .eyeIris, .pup.br-tabby .eyeIris, .pup.br-calico .eyeIris,\n.pup.br-munchkin .eyeIris, .pup.br-husky .eyeIris { display: inline; }\n.pup.nap .eyeIris, .pup.pet .eyeIris, .pup.belly .eyeIris { display: none !important; }\n.pup.a-ironman .eyeIris, .pup.a-spidey .eyeIris, .pup.a-antman .eyeIris, .pup.a-moonknight .eyeIris,\n.pup.a-wolverine .eyeIris, .pup.a-panther .eyeIris, .pup.a-doom .eyeIris, .pup.a-ultron .eyeIris, .pup.a-galactus .eyeIris { display: none !important; }\n.pup.br-pug .eyeOpen { transform-box: view-box; transform-origin: 104px 29px; transform: scale(1.28); }\n.pup.br-bsh .eyeOpen, .pup.br-scottish .eyeOpen, .pup.br-persian .eyeOpen { transform-box: view-box; transform-origin: 104px 29px; transform: scale(1.18); }\n\n.pup svg { width: 100%; height: 100%; overflow: visible; display: block; transition: filter 0.2s; }\n.pup .ol { stroke: #1f1f1f; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }\n.pup .leg, .pup .tail, .pup .head, .pup .body, .pup .ear, .pup .whole, .pup .spinner, .pup .breathe, .pup .trunk { transform-box: view-box; }\n.pup .legBF { transform-origin: 34px 58px; }\n.pup .legBN { transform-origin: 38px 58px; }\n.pup .legFF { transform-origin: 72px 58px; }\n.pup .legFN { transform-origin: 76px 58px; }\n.pup .tail { transform-origin: 22px 42px; }\n.pup .head { transform-origin: 84px 40px; }\n.pup .earB { transform-origin: 90px 18px; }\n.pup .earF { transform-origin: 100px 16px; }\n.pup .trunk { transform-origin: 112px 38px; }\n.pup .whole { transform-origin: 60px 76px; }\n.pup .spinner { transform-origin: 60px 50px; }\n.pup .body { transform-origin: 56px 46px; }\n\n/* Accessories, Heroes, Villains & Mouth items */\n.pup .acc { display: none; }\n.pup.a-santa .acc-santa, .pup.a-party .acc-party, .pup.a-collar .acc-collar, .pup.a-bandana .acc-bandana,\n.pup.a-batik .acc-batik, .pup.a-postman .acc-postman, .pup.a-raincoat .acc-raincoat,\n.pup.a-glasses .acc-glasses, .pup.a-sunglasses .acc-sunglasses, .pup.a-goldcollar .acc-goldcollar,\n.pup.a-ironman .acc-ironman, .pup.a-hulk .acc-hulk, .pup.a-thor .acc-thor,\n.pup.a-cap .acc-cap, .pup.a-spidey .acc-spidey,\n.pup.a-antman .acc-antman, .pup.a-moonknight .acc-moonknight, .pup.a-wolverine .acc-wolverine,\n.pup.a-strange .acc-strange, .pup.a-panther .acc-panther,\n.pup.a-greenlantern .acc-greenlantern, .pup.a-shangchi .acc-shangchi,\n.pup.a-doom .acc-doom, .pup.a-ultron .acc-ultron, .pup.a-thanos .acc-thanos, .pup.a-galactus .acc-galactus,\n.pup.m-ball .m-ball, .pup.m-bone .m-bone, .pup.m-trophy .m-trophy, .pup.m-lantern .m-lantern,\n.pup.m-ketupat .m-ketupat, .pup.m-lamp .m-lamp, .pup.m-flag .m-flag,\n.pup.m-cup .m-cup, .pup.m-kopi .m-kopi { display: inline; }\n\n/* Full-mask characters replace base eyes cleanly */\n.pup.a-ironman .eyeOpen, .pup.a-ironman .eyeShut,\n.pup.a-spidey .eyeOpen, .pup.a-spidey .eyeShut,\n.pup.a-antman .eyeOpen, .pup.a-antman .eyeShut,\n.pup.a-moonknight .eyeOpen, .pup.a-moonknight .eyeShut,\n.pup.a-wolverine .eyeOpen, .pup.a-wolverine .eyeShut,\n.pup.a-panther .eyeOpen, .pup.a-panther .eyeShut,\n.pup.a-doom .eyeOpen, .pup.a-doom .eyeShut,\n.pup.a-ultron .eyeOpen, .pup.a-ultron .eyeShut,\n.pup.a-galactus .eyeOpen, .pup.a-galactus .eyeShut { display: none !important; }\n\n/* Flying flames, levitation & hero/villain special states */\n.pup .repulsor-flame { display: none; transform-box: view-box; transform-origin: 50% 0%; }\n.pup.flying .repulsor-flame { display: inline; animation: pupFlame .11s linear infinite alternate; }\n.pup .arc-glow { animation: pupPulse 1.2s ease-in-out infinite alternate; }\n.pup.flying .whole { animation: pupHover 1.05s ease-in-out infinite alternate; }\n.pup.flying .leg { transform: rotate(22deg); }\n.pup.flying .tail { animation: pupWag .2s ease-in-out infinite alternate; }\n\n/* Hulk muscular swelling & dive */\n.pup.a-hulk .body { transform: scale(1.16, 1.24); }\n.pup.a-hulk .leg { transform: scaleX(1.22); }\n.pup.a-hulk.gamma-charge .spinner { animation: pupGammaShake .09s linear infinite alternate; filter: drop-shadow(0 0 18px #22c55e); }\n.pup.a-hulk.air-dive .whole { transform: rotate(24deg) scale(1.08, 0.94); filter: drop-shadow(0 0 18px #22c55e); }\n.pup.a-hulk.smashing .whole { transform: scale(1.28, 0.74) translateY(11px); filter: drop-shadow(0 0 22px #4ade80); }\n.pup.shield-out .cap-shield-mounted { display: none !important; }\n.pup.rings-out .shang-rings-mounted { display: none !important; }\n.pup.a-shangchi.air-dive .whole { transform: rotate(22deg) scale(1.06, 0.94); filter: drop-shadow(0 0 18px #f59e0b); }\n.pup.a-shangchi.smashing .whole { transform: scale(1.24, 0.76) translateY(10px); filter: drop-shadow(0 0 24px #fbbf24); }\n\n/* Capes & power glows */\n.pup .hero-cape { transform-box: view-box; transform-origin: 76px 36px; animation: pupCape .55s ease-in-out infinite alternate; }\n.pup.power-glow svg { filter: drop-shadow(0 0 14px var(--glow, #38bdf8)); }\n.pup.a-thor.power-glow { --glow: #38bdf8; }\n.pup.a-ironman.power-glow { --glow: #38bdf8; }\n.pup.a-panther.power-glow { --glow: #a855f7; }\n.pup.a-strange.power-glow { --glow: #f97316; }\n.pup.a-moonknight.power-glow { --glow: #f8fafc; }\n.pup.a-wolverine.power-glow { --glow: #facc15; }\n.pup.a-antman.power-glow { --glow: #ef4444; }\n.pup.a-doom.power-glow { --glow: #22c55e; }\n.pup.a-ultron.power-glow { --glow: #ef4444; }\n.pup.a-thanos.power-glow { --glow: #eab308; }\n.pup.a-galactus.power-glow { --glow: #c026d3; }\n.pup.a-greenlantern.power-glow { --glow: #22c55e; }\n.pup.a-shangchi.power-glow { --glow: #f59e0b; }\n\n.pup.panther-charged .panther-vein { stroke: #c084fc !important; stroke-width: 2.6 !important; filter: drop-shadow(0 0 6px #a855f7); }\n.pup.chubby .body { transform: scale(1.1, 1.14); }\n.pup.a-hulk.chubby .body { transform: scale(1.2, 1.26); }\n\n/* Moving */\n.pup.run .legBF, .pup.run .legFN { animation: pupLegA .32s linear infinite; }\n.pup.run .legBN, .pup.run .legFF { animation: pupLegB .32s linear infinite; }\n.pup.run .whole { animation: pupBob .16s ease-in-out infinite alternate; }\n.pup.run .tail { animation: pupWag .32s ease-in-out infinite alternate; }\n.pup.run .earB { animation: pupEar .32s ease-in-out infinite alternate; }\n.pup.sp-elephant.run .earF, .pup.sp-elephant.walk .earF { animation: pupEleFlap .42s ease-in-out infinite alternate; }\n.pup.sp-elephant.run .trunk, .pup.sp-elephant.walk .trunk { animation: pupTrunk .55s ease-in-out infinite alternate; }\n.pup.zoom .legBF, .pup.zoom .legFN { animation-duration: .2s !important; }\n.pup.zoom .legBN, .pup.zoom .legFF { animation-duration: .2s !important; }\n.pup.walk .legBF, .pup.walk .legFN { animation: pupLegA .6s linear infinite; }\n.pup.walk .legBN, .pup.walk .legFF { animation: pupLegB .6s linear infinite; }\n.pup.walk .tail { animation: pupWag .4s ease-in-out infinite alternate; }\n.pup.a-hulk.run .legBF, .pup.a-hulk.run .legFN, .pup.a-hulk.run .legBN, .pup.a-hulk.run .legFF { animation-duration: .42s; }\n\n/* Poses */\n.pup.sit .whole { transform-origin: 34px 74px; transform: translateY(11px) rotate(-18deg); }\n.pup.sit .legBF, .pup.sit .legBN { transform: rotate(-85deg) scaleY(.5); }\n.pup.sit .legFF, .pup.sit .legFN { transform: rotate(18deg) scaleY(1.27); }\n.pup.sit .tail { animation: pupWag .22s ease-in-out infinite alternate; }\n.pup.sit .head { animation: pupTilt 2.4s ease-in-out infinite; }\n.pup.sit.paw .legFN { transform: rotate(-125deg) scaleY(1.1); animation: pupPaw .5s ease-in-out infinite alternate; }\n.pup.sniff .head, .pup.eat .head { animation: pupSniff .5s ease-in-out infinite alternate; }\n.pup.eat .head { animation-duration: .18s; }\n.pup.sniff .tail, .pup.eat .tail { animation: pupWag .5s ease-in-out infinite alternate; }\n.pup.nap .whole { transform: translateY(10px); }\n.pup.nap .leg { transform: rotate(-80deg) scaleY(.55); }\n.pup.nap .legFF, .pup.nap .legFN { transform: rotate(-95deg) scaleY(.6); }\n.pup.nap .head { transform: rotate(14deg) translate(-2px, 6px); }\n.pup .eyeShut { display: none; }\n.pup.nap .eyeOpen, .pup.pet .eyeOpen { display: none; }\n.pup.nap .eyeShut, .pup.pet .eyeShut { display: inline; }\n.pup.nap .breathe { animation: pupBreathe 1.8s ease-in-out infinite; transform-origin: 55px 56px; }\n.pup.bow .whole, .pup.dig .whole { transform-origin: 38px 76px; transform: rotate(11deg); }\n.pup.bow .legFF, .pup.bow .legFN { transform: rotate(-11deg) scaleY(.62); }\n.pup.bow .tail, .pup.dig .tail { animation: pupWag .15s ease-in-out infinite alternate; }\n.pup.dig .legFF { animation: pupDig .18s linear infinite; }\n.pup.dig .legFN { animation: pupDig .18s linear infinite reverse; }\n.pup.sad .head { transform: rotate(16deg) translateY(4px); }\n.pup.sad .earB, .pup.sad .earF { transform: rotate(38deg); }\n.pup.sad .tail { transform: rotate(40deg); }\n.pup.tug .whole { transform-origin: 34px 76px; transform: rotate(-9deg); }\n.pup.tug .legFF, .pup.tug .legFN { transform: rotate(-24deg); }\n.pup.tug .head { animation: pupShake .14s linear infinite alternate; }\n.pup.tug .tail { animation: pupWag .12s ease-in-out infinite alternate; }\n.pup.dangle .whole { transform-origin: 60px 30px; animation: pupDangle .35s ease-in-out infinite alternate; }\n.pup.dangle .leg { animation: pupWiggle .18s ease-in-out infinite alternate; }\n.pup.dangle .tail { animation: pupWag .2s ease-in-out infinite alternate; }\n.pup.belly .spinner { transform-origin: 62px 46px; transform: translateY(12px) rotate(180deg); }\n.pup.belly .leg { animation: pupWiggle .25s ease-in-out infinite alternate; }\n.pup.belly .eyeOpen { display: none; }\n.pup.belly .eyeShut { display: inline; }\n.pup.pet .tail { animation: pupWag .12s ease-in-out infinite alternate !important; }\n.pup.pet .head { animation: pupNuzzle .7s ease-in-out infinite alternate !important; }\n.pup.look .head { transform: rotate(-16deg); }\n.pup.look .tail { animation: pupWag .18s ease-in-out infinite alternate; }\n.pup.spin .spinner { animation: pupSpin .7s cubic-bezier(.4, 0, .2, 1) 1; }\n.pup.flipT .spinner { animation: pupSpin .9s cubic-bezier(.4, 0, .2, 1) 1 reverse; }\n.pup.roll .spinner { animation: pupRoll 1s ease-in-out 1; transform-origin: 60px 58px; }\n.pup.stretch .whole { transform-origin: 38px 76px; transform: rotate(11deg); }\n.pup.stretch .head { animation: pupYawn 1.4s ease-in-out 1; }\n.pup.vibe .head { animation: pupVibe .42s ease-in-out infinite alternate !important; }\n.pup.vibe .tail { animation: pupWag .24s ease-in-out infinite alternate !important; }\n.pup.typing .tail { animation: pupWag .14s ease-in-out infinite alternate !important; }\n.pup.photo *, .pup.photo { animation: none !important; }\n\n/* Bubbles, hearts, notes, zzz */\n.pup .bubble {\n  position: absolute; left: 44px; bottom: 58px; max-width: 240px; padding: 3px 9px; border-radius: 11px; background: #fff;\n  box-shadow: inset 0 0 0 2px #1f1f1f, 0 2px 6px rgba(15, 23, 42, .12);\n  font: 700 12px/17px \"Segoe UI\", system-ui, sans-serif; color: #1f1f1f;\n  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transform-origin: 0 100%;\n}\n.pup.flipped .bubble { left: auto; right: 44px; transform-origin: 100% 100%; }\n.pup .bubble.show { animation: pupBark var(--bt, 1.6s) ease-out 1 forwards; }\n.pup .hearts { position: absolute; left: 54px; top: -10px; pointer-events: none; }\n.pup.flipped .hearts, .pup.flipped .zz { left: auto; right: 54px; }\n.pup .hearts i { position: absolute; font-style: normal; color: #e11d48; font-size: 13px; animation: pupHeart 1s ease-out 1 forwards; }\n.pup .hearts i.note { color: #2563eb; font-weight: 700; }\n.pup .zz { position: absolute; left: 54px; top: -8px; font: 700 13px/1 \"Segoe UI\", system-ui, sans-serif; color: #64748b; opacity: 0; }\n.pup.nap .zz { animation: pupZz 2.4s ease-out infinite; }\n.pup .cloud { position: absolute; left: 40px; top: -30px; font-size: 22px; line-height: 1; opacity: 0; filter: grayscale(1); }\n.pup .cloud::after { content: '\\2602'; position: absolute; left: 4px; top: 14px; font-size: 11px; color: #60a5fa; }\n.pup.sad .cloud { opacity: .85; animation: pupFloat 1.6s ease-in-out infinite alternate; }\n.pupShadow { position: absolute; bottom: 2px; height: 5px; border-radius: 50%; background: rgba(15, 23, 42, .14); }\n\n/* Ball, treats, kennel */\n.pupToy {\n  position: fixed; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; z-index: 2147483642;\n  pointer-events: auto; cursor: grab; touch-action: none;\n  background: radial-gradient(circle at 35% 35%, #fde047, #eab308 70%);\n  box-shadow: inset 0 0 0 2.5px #1f1f1f; will-change: transform;\n}\n.pupToy:active { cursor: grabbing; }\n.pupToy::after { content: ''; position: absolute; inset: 3px 7px; border-left: 2px solid #1f1f1f; border-right: 2px solid #1f1f1f; border-radius: 50%; opacity: .5; }\n.pupToy.carried { display: none; }\n.pupItem { position: fixed; left: 0; top: 0; font-size: 18px; line-height: 1; will-change: transform; pointer-events: none; transition: opacity .4s; }\n.pupItem.fade { opacity: 0; }\n.pupKennel { position: fixed; right: 10px; bottom: 2px; width: 74px; height: 64px; z-index: 2147483640; pointer-events: none; }\n\n/* Effects, Hero & Villain VFX */\n.pupConf { position: absolute; width: 7px; height: 11px; border-radius: 2px; font-style: normal; animation: pupConf 1.8s cubic-bezier(.2, .6, .4, 1) forwards; }\n.pupSpark { position: absolute; width: 5px; height: 5px; border-radius: 50%; font-style: normal; animation: pupSpark 1.2s ease-out forwards; }\n.pupStar { position: absolute; color: #fbbf24; font-size: 10px; font-style: normal; animation: pupTwinkle 2.2s ease-in-out infinite; opacity: .7; }\n.pupFly { position: absolute; font-size: 18px; line-height: 1; will-change: transform; }\n.pupFly.bf { animation: pupFlap .25s ease-in-out infinite alternate; }\n.pupCat { font-size: 24px; }\n.pupGecko {\n  position: fixed; z-index: 2147483642; border: 0; background: none; padding: 2px;\n  font-size: 20px; line-height: 1; cursor: pointer; transform: rotate(-90deg);\n  animation: pupGecko 3s ease-in-out infinite; transition: top .7s ease-in, opacity .7s; pointer-events: auto;\n}\n.pupGecko.away { top: -40px !important; opacity: 0; }\n.pupLaser {\n  position: fixed; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;\n  background: #ef4444; box-shadow: 0 0 8px 3px rgba(239, 68, 68, .6);\n  z-index: 2147483643; pointer-events: none; display: none;\n}\n\n.heroRing {\n  position: absolute; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%) scale(0.2);\n  animation: heroRing .65s cubic-bezier(.15, .8, .3, 1) forwards;\n}\n.heroArmorPiece {\n  position: absolute; pointer-events: none; border-radius: 6px; border: 2px solid #1f1f1f;\n  box-shadow: 0 0 12px 3px rgba(56, 189, 248, .85);\n  transition: transform .36s cubic-bezier(.22, 1.15, .36, 1), opacity .15s;\n}\n.heroBeam {\n  position: absolute; height: 14px; border-radius: 99px; pointer-events: none;\n  background: linear-gradient(90deg, #e0f2fe, #38bdf8 40%, #facc15 100%);\n  box-shadow: 0 0 18px 6px rgba(56, 189, 248, .85);\n  transform-origin: 0 50%;\n  animation: heroBeam .52s ease-out forwards;\n}\n.heroDebris {\n  position: absolute; border-radius: 3px; border: 1.5px solid #1f1f1f; pointer-events: none;\n  animation: pupConf .95s cubic-bezier(.15, .7, .35, 1) forwards;\n}\n.heroTrail {\n  position: absolute; width: 7px; height: 7px; border-radius: 50%; pointer-events: none;\n  animation: heroTrail .42s ease-out forwards;\n}\n.heroBoltSvg {\n  position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible;\n  filter: drop-shadow(0 0 14px #38bdf8);\n  animation: heroBolt .55s ease-out forwards;\n}\n.heroBifrost {\n  position: absolute; top: 0; bottom: 0; width: 130px; pointer-events: none;\n  transform: translateX(-50%);\n  background: linear-gradient(90deg, rgba(239,68,68,.55), rgba(249,115,22,.6), rgba(250,204,21,.65), rgba(34,197,94,.6), rgba(56,189,248,.75), rgba(168,85,247,.6));\n  box-shadow: 0 0 40px 16px rgba(56, 189, 248, .65);\n  animation: heroBifrost .85s ease-out forwards;\n}\n.heroPortal {\n  position: absolute; width: 104px; height: 104px; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%);\n  border: 6px dashed #f97316;\n  box-shadow: inset 0 0 24px #fbbf24, 0 0 28px 8px rgba(249, 115, 22, .85);\n  background: radial-gradient(circle, rgba(251, 191, 36, .32), rgba(15, 23, 42, .65) 68%, transparent 74%);\n  animation: heroPortalSpin 1.35s linear forwards;\n}\n.heroMoon {\n  position: absolute; width: 130px; height: 130px; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%);\n  background: radial-gradient(circle at 35% 35%, #ffffff, #e2e8f0 60%, #94a3b8 100%);\n  box-shadow: 0 0 55px 22px rgba(248, 250, 252, .82);\n  animation: heroMoonFade 1.5s ease-out forwards;\n}\n.heroPlanet {\n  position: absolute; width: 92px; height: 92px; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%);\n  background: radial-gradient(circle at 32% 32%, #38bdf8, #1d4ed8 58%, #1e1b4b 100%);\n  box-shadow: inset -12px -12px 24px rgba(0, 0, 0, .55), 0 0 32px 8px rgba(192, 38, 211, .75);\n  border: 2px solid #e0f2fe; overflow: hidden;\n  transition: transform .6s ease-in, opacity .3s;\n}\n.heroPlanet::after {\n  content: ''; position: absolute; left: 16px; top: 18px; width: 32px; height: 22px;\n  border-radius: 40% 60% 50% 45%; background: #22c55e; opacity: .88;\n  box-shadow: 28px 26px 0 4px #16a34a, -8px 34px 0 -2px #4ade80;\n}\n.heroSlashSvg {\n  position: absolute; pointer-events: none; overflow: visible;\n  transform: translate(-50%, -50%);\n  filter: drop-shadow(0 0 10px #facc15);\n  animation: heroSlash .65s ease-out forwards;\n}\n.heroPropSpin {\n  position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform;\n  filter: drop-shadow(0 0 8px rgba(56, 189, 248, .75));\n}\n.heroCrater {\n  position: absolute; bottom: 0; pointer-events: none; overflow: visible;\n  transform: translateX(-50%);\n  animation: heroCraterFade 4.4s ease-out forwards;\n}\n.heroTenRing {\n  position: absolute; left: 0; top: 0; width: 28px; height: 13px; border-radius: 50%;\n  pointer-events: none; will-change: transform, opacity; box-sizing: border-box;\n  border: 3.5px solid #fde047;\n  background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.12), rgba(249, 115, 22, 0.35) 75%, transparent);\n  box-shadow: 0 0 12px 3px rgba(249, 115, 22, .92), inset 0 0 6px rgba(254, 240, 138, .9);\n  transition: border-color .25s, box-shadow .25s;\n}\n.heroTenRing.blue {\n  border-color: #7dd3fc;\n  background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.14), rgba(56, 189, 248, 0.35) 75%, transparent);\n  box-shadow: 0 0 12px 3px rgba(56, 189, 248, .92), inset 0 0 6px rgba(224, 242, 254, .9);\n}\n.heroGoldPillar {\n  position: absolute; bottom: 0; width: 126px; height: 62vh; pointer-events: none;\n  transform: translateX(-50%);\n  background: linear-gradient(to top, rgba(245, 158, 11, .92), rgba(253, 224, 71, .55) 45%, rgba(249, 115, 22, 0));\n  filter: blur(2px);\n  animation: heroPillar .62s ease-out forwards;\n}\n.heroGlEmblem {\n  position: absolute; pointer-events: none; transform: translate(-50%, -50%);\n  filter: drop-shadow(0 0 18px #22c55e);\n  animation: heroMoonFade 1.35s ease-out forwards;\n}\n.heroGlConstruct {\n  position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform, opacity;\n  filter: drop-shadow(0 0 16px #22c55e) drop-shadow(0 0 6px #86efac);\n}\n.heroGammaPillar {\n  position: absolute; bottom: 0; width: 110px; height: 55vh; pointer-events: none;\n  transform: translateX(-50%);\n  background: linear-gradient(to top, rgba(34, 197, 94, .88), rgba(134, 239, 172, .45) 45%, rgba(34, 197, 94, 0));\n  filter: blur(2px);\n  animation: heroPillar .55s ease-out forwards;\n}\n.heroScreenTint {\n  position: fixed; inset: 0; z-index: 2147483646; pointer-events: none;\n  animation: pupFlash .55s ease-out forwards;\n}\n.heroComicPop {\n  position: absolute; pointer-events: none; transform: translate(-50%, -50%);\n  font: 900 34px/1 \"Impact\", \"Arial Black\", \"Segoe UI\", sans-serif;\n  letter-spacing: 2px; color: #bef264;\n  text-shadow: -3px -3px 0 #14532d, 3px -3px 0 #14532d, -3px 3px 0 #14532d, 3px 3px 0 #14532d, 0 6px 18px rgba(34, 197, 94, .95);\n  animation: heroComicPop 1.05s cubic-bezier(.15, 1.3, .3, 1) forwards;\n}\n.heroDust {\n  position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;\n  animation: heroDust 1.8s ease-out forwards;\n}\n.pupQuake {\n  animation: pupQuake .48s cubic-bezier(.36, .07, .19, .97) both;\n}\n.heroWebSvg {\n  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147483640;\n}\n\n/* Paw button, Assemble badge, Hero Power badge & Menu */\n.pupDock {\n  position: fixed; left: 12px; bottom: 12px; z-index: 2147483643;\n  display: flex; align-items: center; gap: 6px; pointer-events: none; flex-wrap: wrap;\n}\n.pupToggle {\n  pointer-events: auto; width: 32px; height: 32px;\n  border-radius: 50%; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, .95);\n  display: grid; place-items: center; cursor: pointer; color: #c2410c;\n  box-shadow: 0 2px 8px rgba(15, 23, 42, .16); padding: 0; box-sizing: border-box;\n}\n.pupToggle:hover { background: #fff7ed; }\n.pupToggle.off { color: #94a3b8; }\n.pupFocusBadge {\n  pointer-events: auto; display: none; align-items: center; gap: 4px;\n  padding: 5px 10px; border-radius: 99px; border: 1px solid #fed7aa;\n  background: rgba(255, 247, 237, .96); color: #9a3412;\n  font: 700 11.5px/1 \"Segoe UI\", system-ui, sans-serif; box-shadow: 0 2px 6px rgba(15, 23, 42, .14);\n  cursor: pointer;\n}\n.pupFocusBadge.show { display: inline-flex; }\n.pupHeroBadge {\n  border-color: #93c5fd; background: linear-gradient(135deg, #eff6ff, #fef3c7); color: #1e3a8a;\n}\n.pupHeroBadge:hover { filter: brightness(0.96); }\n\n.pupToggle:focus-visible, .pupMenu button:focus-visible, .pupPhoto a:focus-visible, .pupPhoto button:focus-visible, .pupGecko:focus-visible {\n  outline: 2px solid #f97316; outline-offset: 2px;\n}\n\n.pupMenu {\n  position: fixed; left: 12px; bottom: 52px; z-index: 2147483645;\n  width: min(352px, calc(100vw - 24px)); max-height: min(630px, calc(100vh - 80px)); overflow: auto;\n  background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, .24); pointer-events: auto;\n  font: 13px/1.4 \"Segoe UI\", system-ui, sans-serif; color: #0f172a; text-align: left; box-sizing: border-box;\n}\n.pupMenu *, .pupMenu *::before, .pupMenu *::after { box-sizing: border-box; }\n.pupMenu[hidden] { display: none !important; }\n.pupMenu .ph { display: flex; align-items: center; gap: 8px; padding: 11px 14px 8px; border-bottom: 1px solid #f1f5f9; }\n.pupMenu .ph input { flex: 1; min-width: 0; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 8px; font: 700 13px/1.2 inherit; color: #0f172a; background: #fff; }\n.pupMenu .ps { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; }\n.pupMenu .ps:last-child { border-bottom: 0; }\n.pupMenu .pt { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }\n.pupMenu .meter { display: grid; grid-template-columns: 60px 1fr 56px; gap: 6px; align-items: center; margin: 3px 0; font-size: 12px; }\n.pupMenu .bar { height: 7px; border-radius: 99px; background: #f1f5f9; overflow: hidden; }\n.pupMenu .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fb923c, #f43f5e); font-style: normal; }\n.pupMenu .btns { display: flex; flex-wrap: wrap; gap: 5px; }\n.pupMenu .btns button { border: 1px solid #e2e8f0; background: #fff; border-radius: 99px; padding: 4px 9px; font: 600 11.5px/1.3 inherit; cursor: pointer; color: #0f172a; margin: 0; }\n.pupMenu .btns button:hover { background: #fff7ed; border-color: #fdba74; }\n.pupMenu .btns button.on { background: #ffedd5; border-color: #fb923c; color: #9a3412; }\n.pupMenu .btns button.vil { border-color: #e9d5ff; }\n.pupMenu .btns button.vil.on { background: #f3e8ff; border-color: #a855f7; color: #6b21a8; }\n.pupMenu .btns button.assemble { background: linear-gradient(135deg, #1d4ed8, #dc2626); color: #fff; border-color: #1e3a8a; font-weight: 700; }\n.pupMenu .btns button.assemble:hover { filter: brightness(1.08); }\n.pupMenu label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 5px 0; font-size: 12.5px; color: #0f172a; cursor: pointer; }\n.pupMenu select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px 6px; font: 12.5px inherit; max-width: 170px; background: #fff; color: #0f172a; }\n.pupMenu input[type=range] { width: 130px; }\n.pupMenu .small { font-size: 11.5px; color: #64748b; }\n.pupMenu .stepper { display: inline-flex; align-items: center; gap: 6px; }\n.pupMenu .stepper button { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; color: #0f172a; }\n.pupMenu .stepper button:hover { background: #ffedd5; border-color: #fb923c; }\n.pupMenu kbd { display: inline-block; min-width: 16px; padding: 0 4px; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; font: 700 11px/16px inherit; text-align: center; background: #f8fafc; color: #0f172a; }\n\n/* Photo booth */\n.pupPhoto {\n  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2147483647;\n  background: #fff; border-radius: 14px; padding: 18px 20px; text-align: center; pointer-events: auto;\n  box-shadow: 0 16px 40px rgba(15, 23, 42, .32); display: grid; gap: 8px; min-width: 260px;\n  font: 13px/1.4 \"Segoe UI\", system-ui, sans-serif; color: #0f172a; box-sizing: border-box;\n}\n.pupPhoto img { width: min(420px, 80vw); height: auto; border-radius: 8px; box-shadow: 0 0 0 1px #e2e8f0; display: block; margin: 0 auto; }\n.pupPhoto .gB { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }\n.pupPhoto .small { font-size: 11.5px; color: #64748b; }\n.pupPhoto a, .pupPhoto button {\n  border: 1px solid #e2e8f0; background: #fff; border-radius: 99px; padding: 5px 14px;\n  font: 600 12.5px/1.3 \"Segoe UI\", system-ui, sans-serif; cursor: pointer; color: #0f172a; text-decoration: none;\n}\n.pupPhoto a.pri { background: #f97316; border-color: #f97316; color: #fff; }\n.pupFlash { position: fixed; inset: 0; z-index: 2147483646; background: #fff; pointer-events: none; animation: pupFlash .5s ease-out forwards; }\n\n/* Keyframes */\n@keyframes pupLegA { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }\n@keyframes pupLegB { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }\n@keyframes pupBob { from { transform: translateY(0); } to { transform: translateY(-3px); } }\n@keyframes pupWag { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }\n@keyframes pupEar { from { transform: rotate(0); } to { transform: rotate(-12deg); } }\n@keyframes pupEleFlap { from { transform: rotate(-8deg); } to { transform: rotate(14deg); } }\n@keyframes pupTrunk { from { transform: rotate(-6deg); } to { transform: rotate(12deg); } }\n@keyframes pupTilt { 0%, 40%, 100% { transform: rotate(0); } 55%, 80% { transform: rotate(-12deg); } }\n@keyframes pupSniff { from { transform: rotate(12deg) translateY(3px); } to { transform: rotate(20deg) translateY(6px); } }\n@keyframes pupBreathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.05); } }\n@keyframes pupZz { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -22px) scale(1.2); } }\n@keyframes pupHeart { 0% { opacity: 0; transform: translateY(4px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) scale(1.15); } }\n@keyframes pupNuzzle { from { transform: rotate(-4deg); } to { transform: rotate(-14deg) translateY(-1px); } }\n@keyframes pupSpin { 0% { transform: rotate(0); } 100% { transform: rotate(-360deg); } }\n@keyframes pupRoll { 0% { transform: rotate(0); } 50% { transform: translateY(6px) rotate(180deg); } 100% { transform: rotate(360deg); } }\n@keyframes pupBark { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 10% { opacity: 1; transform: translateY(0) scale(1.04); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }\n@keyframes pupPaw { from { transform: rotate(-125deg) scaleY(1.1); } to { transform: rotate(-140deg) scaleY(1.1); } }\n@keyframes pupDig { 0%, 100% { transform: rotate(-30deg) scaleY(.7); } 50% { transform: rotate(25deg) scaleY(.7); } }\n@keyframes pupShake { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }\n@keyframes pupWiggle { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }\n@keyframes pupDangle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }\n@keyframes pupVibe { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(8deg) translateY(-2px); } }\n@keyframes pupYawn { 0%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(-22deg); } }\n@keyframes pupFloat { from { transform: translateY(0); } to { transform: translateY(-4px); } }\n@keyframes pupHover { from { transform: translateY(0); } to { transform: translateY(-5px); } }\n@keyframes pupFlame { from { transform: scaleY(0.85) scaleX(0.92); opacity: 0.85; } to { transform: scaleY(1.38) scaleX(1.12); opacity: 1; } }\n@keyframes pupPulse { from { opacity: 0.72; } to { opacity: 1; } }\n@keyframes pupGammaShake { from { transform: translate(-3px, 1px) rotate(-3deg); } to { transform: translate(3px, -1px) rotate(3deg); } }\n@keyframes pupCape { from { transform: rotate(-7deg); } to { transform: rotate(10deg); } }\n@keyframes heroRing { 0% { opacity: .95; transform: translate(-50%, -50%) scale(.15); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.5); } }\n@keyframes heroBeam { 0% { opacity: 1; transform: scaleX(0.05) scaleY(1.4); } 30% { opacity: 1; transform: scaleX(1) scaleY(1); } 100% { opacity: 0; transform: scaleX(1) scaleY(0.2); } }\n@keyframes heroTrail { 0% { opacity: .92; transform: scale(1); } 100% { opacity: 0; transform: scale(0.1) translateY(14px); } }\n@keyframes heroBolt { 0% { opacity: 1; } 30% { opacity: 0.25; } 55% { opacity: 1; } 100% { opacity: 0; } }\n@keyframes heroBifrost { 0% { opacity: 0; transform: translateX(-50%) scaleX(0.2); } 18% { opacity: .95; transform: translateX(-50%) scaleX(1.15); } 75% { opacity: .8; transform: translateX(-50%) scaleX(1); } 100% { opacity: 0; transform: translateX(-50%) scaleX(0.1); } }\n@keyframes heroPortalSpin { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(0deg); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(120deg); } 82% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(480deg); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(600deg); } }\n@keyframes heroMoonFade { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } 25% { opacity: .95; transform: translate(-50%, -50%) scale(1.05); } 75% { opacity: .9; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); } }\n@keyframes heroSlash { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); } 22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); } }\n@keyframes heroDust { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }\n@keyframes pupConf { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }\n@keyframes pupSpark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }\n@keyframes pupTwinkle { 0%, 100% { opacity: .2; transform: scale(.8); } 50% { opacity: .9; transform: scale(1.15); } }\n@keyframes pupFlap { from { filter: none; } to { filter: brightness(1.15); } }\n@keyframes pupGecko { 0%, 70%, 100% { margin-top: 0; } 80% { margin-top: -6px; } 90% { margin-top: -2px; } }\n@keyframes pupFlash { from { opacity: .85; } to { opacity: 0; } }\n@keyframes pupQuake {\n  0%, 100% { transform: translate(0, 0); }\n  10% { transform: translate(-10px, 7px); }\n  22% { transform: translate(11px, -8px); }\n  34% { transform: translate(-9px, 6px); }\n  46% { transform: translate(8px, -6px); }\n  60% { transform: translate(-6px, 4px); }\n  74% { transform: translate(5px, -3px); }\n  88% { transform: translate(-2px, 2px); }\n}\n@keyframes heroCraterFade {\n  0% { opacity: 0; transform: translateX(-50%) scaleX(0.35); }\n  8% { opacity: 1; transform: translateX(-50%) scaleX(1.04); }\n  75% { opacity: 0.95; transform: translateX(-50%) scaleX(1); }\n  100% { opacity: 0; transform: translateX(-50%) scaleX(1); }\n}\n@keyframes heroPillar {\n  0% { opacity: 0.95; transform: translateX(-50%) scaleY(0.15) scaleX(0.6); transform-origin: 50% 100%; }\n  30% { opacity: 0.9; transform: translateX(-50%) scaleY(1.1) scaleX(1.15); transform-origin: 50% 100%; }\n  100% { opacity: 0; transform: translateX(-50%) scaleY(1.25) scaleX(1.5); transform-origin: 50% 100%; }\n}\n@keyframes heroComicPop {\n  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.25) rotate(-14deg); }\n  20% { opacity: 1; transform: translate(-50%, -65%) scale(1.28) rotate(-5deg); }\n  65% { opacity: 1; transform: translate(-50%, -85%) scale(1.05) rotate(-3deg); }\n  100% { opacity: 0; transform: translate(-50%, -115%) scale(0.95) rotate(0deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #pupLayer *, #pupFx *, .pupGecko { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }\n}\n@media print {\n  :host { display: none !important; }\n}\n";
+  styleTag.textContent = "\n:host { all: initial; }\n#pupLayer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483641; overflow: hidden; }\n#pupFx { position: fixed; inset: 0; pointer-events: none; z-index: 2147483642; overflow: hidden; }\n#pupLayer.off, #pupFx.off, .heroWebSvg.off, .pupToy.off, .pupKennel.off { display: none !important; }\n\n.pup {\n  position: absolute; left: 0; bottom: 2px; width: 86px; height: 54px;\n  will-change: transform; pointer-events: auto; cursor: grab;\n  -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none;\n  --fur: #e2742a; --fur2: #b8541a; --ear: #c9611f; --belly: #ffffff; --accent: #f9a8d4;\n}\n.pup:active { cursor: grabbing; }\n.pup.selected-pet .pupSelDot { display: block; }\n.pupSelDot {\n  display: none; position: absolute; left: 50%; top: -14px; width: 8px; height: 8px;\n  margin-left: -4px; border-radius: 50%; background: #f97316;\n  box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(249,115,22,.9); pointer-events: none;\n  animation: pupFloat 0.8s ease-in-out infinite alternate;\n}\n\n/* Dog breeds (distinct palettes + eye colors) */\n.pup.br-corgi { --fur: #e2742a; --fur2: #b8541a; --ear: #c9611f; --belly: #ffffff; --eye: #1f1f1f; }\n.pup.br-shiba { --fur: #d68c45; --fur2: #a86528; --ear: #b97233; --belly: #fff7ed; --eye: #1f1f1f; }\n.pup.br-golden { --fur: #e2ab55; --fur2: #b88533; --ear: #c99442; --belly: #fef3c7; --eye: #1f1f1f; }\n.pup.br-husky { --fur: #7c8794; --fur2: #4b5563; --ear: #5c6673; --belly: #ffffff; --eye: #38bdf8; }\n.pup.br-poodle { --fur: #f0b57d; --fur2: #c98c53; --ear: #dfa066; --belly: #fce4cb; --eye: #1f1f1f; }\n.pup.br-dachshund { --fur: #7c3f1d; --fur2: #4d240e; --ear: #5e2d13; --belly: #e6a15c; --eye: #1f1f1f; }\n.pup.br-pug { --fur: #e5cca8; --fur2: #b8986c; --ear: #262626; --belly: #f5e6cf; --eye: #1f1f1f; }\n.pup.br-dalmatian { --fur: #fbfbfb; --fur2: #d1d5db; --ear: #1f1f1f; --belly: #ffffff; --eye: #1f1f1f; }\n\n/* Cat breeds (distinct palettes + eye colors) */\n.pup.br-bsh { --fur: #8d99ae; --fur2: #64748b; --ear: #768396; --belly: #cbd5e1; --accent: #f4a5b8; --eye: #f59e0b; }\n.pup.br-munchkin { --fur: #f4a261; --fur2: #c97332; --ear: #e08743; --belly: #fff8ee; --accent: #fda4af; --eye: #eab308; }\n.pup.br-siamese { --fur: #f5ead6; --fur2: #4a3121; --ear: #4a3121; --belly: #fcf7ee; --accent: #6b4832; --eye: #38bdf8; }\n.pup.br-scottish { --fur: #ddd6ce; --fur2: #a89f96; --ear: #c4bbb2; --belly: #f5f2ee; --accent: #f9a8d4; --eye: #d97706; }\n.pup.br-mainecoon { --fur: #8c6d53; --fur2: #4a3525; --ear: #6b503b; --belly: #efe5d8; --accent: #e8b4b8; --eye: #84cc16; }\n.pup.br-persian { --fur: #f8fafc; --fur2: #cbd5e1; --ear: #e2e8f0; --belly: #ffffff; --accent: #fbcfe8; --eye: #60a5fa; }\n.pup.br-sphynx { --fur: #f2c4b3; --fur2: #d49885; --ear: #e5ad9b; --belly: #fad8cb; --accent: #f4a5ae; --eye: #22c55e; }\n.pup.br-tabby { --fur: #f59e0b; --fur2: #c2410c; --ear: #d97706; --belly: #fffbeb; --accent: #f9a8d4; --eye: #22c55e; }\n.pup.br-calico { --fur: #fffbeb; --fur2: #cbd5e1; --ear: #ea580c; --belly: #ffffff; --accent: #f9a8d4; --eye: #65a30d; }\n\n/* Monkey coats */\n.pup.br-capuchin { --fur: #784421; --fur2: #4a2810; --ear: #5e3418; --belly: #f5d0a9; --accent: #f5d0a9; }\n.pup.br-macaque { --fur: #9c7a54; --fur2: #6e5235; --ear: #7d6040; --belly: #f3dcc4; --accent: #f3dcc4; }\n.pup.br-goldenm { --fur: #d9902b; --fur2: #a16207; --ear: #b45309; --belly: #fde68a; --accent: #fde68a; }\n.pup.br-chimp { --fur: #2e2a27; --fur2: #1c1917; --ear: #3f3834; --belly: #d6b296; --accent: #d6b296; }\n\n/* Elephant coats */\n.pup.br-grey { --fur: #94a3b8; --fur2: #64748b; --ear: #7f8fa6; --belly: #cbd5e1; --accent: #fbcfe8; }\n.pup.br-blueberry { --fur: #7aa7e0; --fur2: #4b79b8; --ear: #6292cf; --belly: #dbeafe; --accent: #bfdbfe; }\n.pup.br-dumbo { --fur: #f2a7be; --fur2: #d67a98; --ear: #e88ca9; --belly: #fce7f3; --accent: #fbcfe8; }\n.pup.br-goldene { --fur: #eab354; --fur2: #b88228; --ear: #d49b3b; --belly: #fef3c7; --accent: #fde68a; }\n\n/* Full-body skin/armor overrides */\n.pup.a-hulk { --fur: #22c55e !important; --fur2: #15803d !important; --ear: #16a34a !important; --belly: #4ade80 !important; --accent: #86efac !important; }\n.pup.a-thanos { --fur: #9333ea !important; --fur2: #6b21a8 !important; --ear: #7e22ce !important; --belly: #c084fc !important; --accent: #d8b4fe !important; }\n.pup.a-ultron { --fur: #94a3b8 !important; --fur2: #475569 !important; --ear: #64748b !important; --belly: #cbd5e1 !important; --accent: #e2e8f0 !important; }\n.pup.a-panther { --fur: #18181b !important; --fur2: #09090b !important; --ear: #27272a !important; --belly: #27272a !important; --accent: #3f3f46 !important; }\n.pup.a-moonknight { --fur: #f8fafc !important; --fur2: #cbd5e1 !important; --ear: #e2e8f0 !important; --belly: #ffffff !important; --accent: #f1f5f9 !important; }\n.pup.a-galactus { --fur: #581c87 !important; --fur2: #3b0764 !important; --ear: #7e22ce !important; --belly: #a855f7 !important; --accent: #e879f9 !important; }\n.pup.a-humantorch { --fur: #f97316 !important; --fur2: #dc2626 !important; --ear: #ea580c !important; --belly: #fef08a !important; --accent: #fde047 !important; }\n.pup.a-thing { --fur: #ea580c !important; --fur2: #9a3412 !important; --ear: #c2410c !important; --belly: #fb923c !important; --accent: #fdba74 !important; }\n\n/* Species & Breed-Specific Anatomy Visibility */\n.pup .sp-el, .pup .an-el { display: none; }\n.pup.sp-dog .sp-dog-el { display: inline; }\n.pup.sp-cat .sp-cat-el { display: inline; }\n.pup.sp-monkey .sp-monkey-el { display: inline; }\n.pup.sp-elephant .sp-elephant-el { display: inline; }\n\n/* Short-legged breeds lower torso/head/tail cleanly without breaking poses! */\n.pup.br-corgi .low-shift, .pup.br-munchkin .low-shift, .pup.br-dachshund .low-shift { transform: translateY(7px); }\n.pup.br-corgi .legBF, .pup.br-munchkin .legBF, .pup.br-dachshund .legBF { transform-origin: 34px 64px; }\n.pup.br-corgi .legBN, .pup.br-munchkin .legBN, .pup.br-dachshund .legBN { transform-origin: 38px 64px; }\n.pup.br-corgi .legFF, .pup.br-munchkin .legFF, .pup.br-dachshund .legFF { transform-origin: 72px 64px; }\n.pup.br-corgi .legFN, .pup.br-munchkin .legFN, .pup.br-dachshund .legFN { transform-origin: 76px 64px; }\n.pup.br-corgi.run .legBF, .pup.br-corgi.run .legFN, .pup.br-corgi.run .legBN, .pup.br-corgi.run .legFF,\n.pup.br-munchkin.run .legBF, .pup.br-munchkin.run .legFN, .pup.br-munchkin.run .legBN, .pup.br-munchkin.run .legFF,\n.pup.br-dachshund.run .legBF, .pup.br-dachshund.run .legFN, .pup.br-dachshund.run .legBN, .pup.br-dachshund.run .legFF { animation-duration: .22s; }\n\n/* --- DOG ANATOMY MAPPING --- */\n.pup.sp-dog.br-corgi .an-leg-short, .pup.sp-dog.br-dachshund .an-leg-short { display: inline; }\n.pup.sp-dog.br-poodle .an-leg-poodle { display: inline; }\n.pup.sp-dog.br-pug .an-leg-pug { display: inline; }\n.pup.sp-dog.br-shiba .an-leg-std, .pup.sp-dog.br-golden .an-leg-std, .pup.sp-dog.br-husky .an-leg-std, .pup.sp-dog.br-dalmatian .an-leg-std { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dtail-nub { display: inline; }\n.pup.sp-dog.br-shiba .an-dtail-curl, .pup.sp-dog.br-pug .an-dtail-curl { display: inline; }\n.pup.sp-dog.br-golden .an-dtail-plume { display: inline; }\n.pup.sp-dog.br-husky .an-dtail-bushy { display: inline; }\n.pup.sp-dog.br-poodle .an-dtail-pom { display: inline; }\n.pup.sp-dog.br-dachshund .an-dtail-slim, .pup.sp-dog.br-dalmatian .an-dtail-slim { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dbody-corgi { display: inline; }\n.pup.sp-dog.br-golden .an-dbody-golden { display: inline; }\n.pup.sp-dog.br-poodle .an-dbody-poodle { display: inline; }\n.pup.sp-dog.br-dachshund .an-dbody-sausage { display: inline; }\n.pup.sp-dog.br-pug .an-dbody-pug { display: inline; }\n.pup.sp-dog.br-shiba .an-dbody-std, .pup.sp-dog.br-husky .an-dbody-std, .pup.sp-dog.br-dalmatian .an-dbody-std { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dhead-corgi { display: inline; }\n.pup.sp-dog.br-shiba .an-dhead-shiba { display: inline; }\n.pup.sp-dog.br-husky .an-dhead-husky { display: inline; }\n.pup.sp-dog.br-poodle .an-dhead-poodle { display: inline; }\n.pup.sp-dog.br-dachshund .an-dhead-dachshund { display: inline; }\n.pup.sp-dog.br-pug .an-dhead-pug { display: inline; }\n.pup.sp-dog.br-golden .an-dhead-std, .pup.sp-dog.br-dalmatian .an-dhead-std { display: inline; }\n\n.pup.sp-dog.br-corgi .an-dear-corgi { display: inline; }\n.pup.sp-dog.br-shiba .an-dear-shiba { display: inline; }\n.pup.sp-dog.br-golden .an-dear-flop, .pup.sp-dog.br-dalmatian .an-dear-flop { display: inline; }\n.pup.sp-dog.br-husky .an-dear-wolf { display: inline; }\n.pup.sp-dog.br-poodle .an-dear-poodle { display: inline; }\n.pup.sp-dog.br-dachshund .an-dear-longflop { display: inline; }\n.pup.sp-dog.br-pug .an-dear-button { display: inline; }\n\n/* --- CAT ANATOMY MAPPING --- */\n.pup.sp-cat.br-munchkin .an-leg-short { display: inline; }\n.pup.sp-cat.br-bsh .an-leg-plush, .pup.sp-cat.br-scottish .an-leg-plush, .pup.sp-cat.br-mainecoon .an-leg-plush, .pup.sp-cat.br-persian .an-leg-plush { display: inline; }\n.pup.sp-cat.br-siamese .an-leg-siamese { display: inline; }\n.pup.sp-cat.br-sphynx .an-leg-slim { display: inline; }\n.pup.sp-cat.br-tabby .an-leg-std, .pup.sp-cat.br-calico .an-leg-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-ctail-thick, .pup.sp-cat.br-scottish .an-ctail-thick { display: inline; }\n.pup.sp-cat.br-munchkin .an-ctail-perky { display: inline; }\n.pup.sp-cat.br-siamese .an-ctail-slim, .pup.sp-cat.br-sphynx .an-ctail-slim { display: inline; }\n.pup.sp-cat.br-mainecoon .an-ctail-plume, .pup.sp-cat.br-persian .an-ctail-plume { display: inline; }\n.pup.sp-cat.br-tabby .an-ctail-std, .pup.sp-cat.br-calico .an-ctail-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-cbody-plush, .pup.sp-cat.br-scottish .an-cbody-plush { display: inline; }\n.pup.sp-cat.br-munchkin .an-cbody-munchkin { display: inline; }\n.pup.sp-cat.br-siamese .an-cbody-sleek { display: inline; }\n.pup.sp-cat.br-mainecoon .an-cbody-mane { display: inline; }\n.pup.sp-cat.br-persian .an-cbody-fluffy { display: inline; }\n.pup.sp-cat.br-sphynx .an-cbody-sphynx { display: inline; }\n.pup.sp-cat.br-tabby .an-cbody-std, .pup.sp-cat.br-calico .an-cbody-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-chead-bsh, .pup.sp-cat.br-scottish .an-chead-bsh { display: inline; }\n.pup.sp-cat.br-siamese .an-chead-siamese { display: inline; }\n.pup.sp-cat.br-mainecoon .an-chead-mainecoon { display: inline; }\n.pup.sp-cat.br-persian .an-chead-persian { display: inline; }\n.pup.sp-cat.br-sphynx .an-chead-sphynx { display: inline; }\n.pup.sp-cat.br-munchkin .an-chead-std, .pup.sp-cat.br-tabby .an-chead-std, .pup.sp-cat.br-calico .an-chead-std { display: inline; }\n\n.pup.sp-cat.br-bsh .an-cear-small, .pup.sp-cat.br-persian .an-cear-small { display: inline; }\n.pup.sp-cat.br-scottish .an-cear-fold { display: inline; }\n.pup.sp-cat.br-siamese .an-cear-tall { display: inline; }\n.pup.sp-cat.br-mainecoon .an-cear-lynx { display: inline; }\n.pup.sp-cat.br-sphynx .an-cear-bat { display: inline; }\n.pup.sp-cat.br-munchkin .an-cear-std, .pup.sp-cat.br-tabby .an-cear-std, .pup.sp-cat.br-calico .an-cear-std { display: inline; }\n\n/* Coat pattern details & iris eyes */\n.pup .spots, .pup .tabby-stripes, .pup .calico-patches { display: none; }\n.pup.sp-dog.br-dalmatian .spots { display: inline; }\n.pup.sp-cat.br-tabby .tabby-stripes, .pup.sp-cat.br-mainecoon .tabby-stripes { display: inline; }\n.pup.sp-cat.br-calico .calico-patches { display: inline; }\n.pup.hero-active .spots, .pup.hero-active .tabby-stripes, .pup.hero-active .calico-patches { display: none !important; }\n.pup .eyeIris { display: none; }\n.pup.br-bsh .eyeIris, .pup.br-scottish .eyeIris, .pup.br-siamese .eyeIris, .pup.br-mainecoon .eyeIris,\n.pup.br-persian .eyeIris, .pup.br-sphynx .eyeIris, .pup.br-tabby .eyeIris, .pup.br-calico .eyeIris,\n.pup.br-munchkin .eyeIris, .pup.br-husky .eyeIris { display: inline; }\n.pup.nap .eyeIris, .pup.pet .eyeIris, .pup.belly .eyeIris { display: none !important; }\n.pup.a-ironman .eyeIris, .pup.a-spidey .eyeIris, .pup.a-antman .eyeIris, .pup.a-moonknight .eyeIris,\n.pup.a-wolverine .eyeIris, .pup.a-panther .eyeIris, .pup.a-doom .eyeIris, .pup.a-ultron .eyeIris, .pup.a-galactus .eyeIris { display: none !important; }\n.pup.br-pug .eyeOpen { transform-box: view-box; transform-origin: 104px 29px; transform: scale(1.28); }\n.pup.br-bsh .eyeOpen, .pup.br-scottish .eyeOpen, .pup.br-persian .eyeOpen { transform-box: view-box; transform-origin: 104px 29px; transform: scale(1.18); }\n\n.pup svg { width: 100%; height: 100%; overflow: visible; display: block; transition: filter 0.2s; }\n.pup .ol { stroke: #1f1f1f; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }\n.pup .leg, .pup .tail, .pup .head, .pup .body, .pup .ear, .pup .whole, .pup .spinner, .pup .breathe, .pup .trunk { transform-box: view-box; }\n.pup .legBF { transform-origin: 34px 58px; }\n.pup .legBN { transform-origin: 38px 58px; }\n.pup .legFF { transform-origin: 72px 58px; }\n.pup .legFN { transform-origin: 76px 58px; }\n.pup .tail { transform-origin: 22px 42px; }\n.pup .head { transform-origin: 84px 40px; }\n.pup .earB { transform-origin: 90px 18px; }\n.pup .earF { transform-origin: 100px 16px; }\n.pup .trunk { transform-origin: 112px 38px; }\n.pup .whole { transform-origin: 60px 76px; }\n.pup .spinner { transform-origin: 60px 50px; }\n.pup .body { transform-origin: 56px 46px; }\n\n/* Accessories, Heroes, Villains & Mouth items */\n.pup .acc { display: none; }\n.pup.a-santa .acc-santa, .pup.a-party .acc-party, .pup.a-collar .acc-collar, .pup.a-bandana .acc-bandana,\n.pup.a-batik .acc-batik, .pup.a-postman .acc-postman, .pup.a-raincoat .acc-raincoat,\n.pup.a-glasses .acc-glasses, .pup.a-sunglasses .acc-sunglasses, .pup.a-goldcollar .acc-goldcollar,\n.pup.a-ironman .acc-ironman, .pup.a-hulk .acc-hulk, .pup.a-thor .acc-thor,\n.pup.a-cap .acc-cap, .pup.a-spidey .acc-spidey,\n.pup.a-antman .acc-antman, .pup.a-moonknight .acc-moonknight, .pup.a-wolverine .acc-wolverine,\n.pup.a-strange .acc-strange, .pup.a-panther .acc-panther,\n.pup.a-greenlantern .acc-greenlantern, .pup.a-shangchi .acc-shangchi,\n.pup.a-scarletwitch .acc-scarletwitch, .pup.a-mrfantastic .acc-mrfantastic, .pup.a-invisiblewoman .acc-invisiblewoman, .pup.a-humantorch .acc-humantorch, .pup.a-thing .acc-thing,\n.pup.a-doom .acc-doom, .pup.a-ultron .acc-ultron, .pup.a-thanos .acc-thanos, .pup.a-galactus .acc-galactus,\n.pup.m-ball .m-ball, .pup.m-bone .m-bone, .pup.m-trophy .m-trophy, .pup.m-lantern .m-lantern,\n.pup.m-ketupat .m-ketupat, .pup.m-lamp .m-lamp, .pup.m-flag .m-flag,\n.pup.m-cup .m-cup, .pup.m-kopi .m-kopi { display: inline; }\n\n/* Full-mask characters replace base eyes cleanly */\n.pup.a-ironman .eyeOpen, .pup.a-ironman .eyeShut,\n.pup.a-spidey .eyeOpen, .pup.a-spidey .eyeShut,\n.pup.a-antman .eyeOpen, .pup.a-antman .eyeShut,\n.pup.a-moonknight .eyeOpen, .pup.a-moonknight .eyeShut,\n.pup.a-wolverine .eyeOpen, .pup.a-wolverine .eyeShut,\n.pup.a-panther .eyeOpen, .pup.a-panther .eyeShut,\n.pup.a-doom .eyeOpen, .pup.a-doom .eyeShut,\n.pup.a-ultron .eyeOpen, .pup.a-ultron .eyeShut,\n.pup.a-galactus .eyeOpen, .pup.a-galactus .eyeShut { display: none !important; }\n\n/* Flying flames, levitation & hero/villain special states */\n.pup .repulsor-flame { display: none; transform-box: view-box; transform-origin: 50% 0%; }\n.pup.flying .repulsor-flame { display: inline; animation: pupFlame .11s linear infinite alternate; }\n.pup .arc-glow { animation: pupPulse 1.2s ease-in-out infinite alternate; }\n.pup.flying .whole { animation: pupHover 1.05s ease-in-out infinite alternate; }\n.pup.flying .leg { transform: rotate(22deg); }\n.pup.flying .tail { animation: pupWag .2s ease-in-out infinite alternate; }\n\n/* Hulk muscular swelling & dive */\n.pup.a-hulk .body { transform: scale(1.16, 1.24); }\n.pup.a-hulk .leg { transform: scaleX(1.22); }\n.pup.a-hulk.gamma-charge .spinner { animation: pupGammaShake .09s linear infinite alternate; filter: drop-shadow(0 0 18px #22c55e); }\n.pup.a-hulk.air-dive .whole { transform: rotate(24deg) scale(1.08, 0.94); filter: drop-shadow(0 0 18px #22c55e); }\n.pup.a-hulk.smashing .whole { transform: scale(1.28, 0.74) translateY(11px); filter: drop-shadow(0 0 22px #4ade80); }\n.pup.shield-out .cap-shield-mounted { display: none !important; }\n.pup.rings-out .shang-rings-mounted { display: none !important; }\n.pup.a-shangchi.air-dive .whole { transform: rotate(22deg) scale(1.06, 0.94); filter: drop-shadow(0 0 18px #f59e0b); }\n.pup.a-shangchi.smashing .whole { transform: scale(1.24, 0.76) translateY(10px); filter: drop-shadow(0 0 24px #fbbf24); }\n.pup.a-thing .body { transform: scale(1.16, 1.22); }\n.pup.a-thing .leg { transform: scaleX(1.2); }\n.pup.a-thing.clobber-charge .spinner { animation: pupGammaShake .09s linear infinite alternate; filter: drop-shadow(0 0 18px #f97316); }\n.pup.a-thing.air-dive .whole { transform: rotate(24deg) scale(1.08, 0.94); filter: drop-shadow(0 0 18px #fb923c); }\n.pup.a-thing.smashing .whole { transform: scale(1.28, 0.74) translateY(11px); filter: drop-shadow(0 0 22px #f97316); }\n.pup.a-mrfantastic.elastic-stretch .body { transform: scaleX(1.36) scaleY(0.84); }\n.pup.a-mrfantastic.elastic-stretch .head { transform: translateX(14px) rotate(-10deg); }\n.pup.a-invisiblewoman.invis-phase svg { opacity: 0.24; filter: drop-shadow(0 0 16px #38bdf8) drop-shadow(0 0 6px #e0f2fe); transition: opacity 0.3s; }\n.pup.a-humantorch svg { filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.75)); }\n.pup.land-squash .whole { transform: scale(1.22, 0.78) translateY(7px); transition: transform 0.08s ease-out; }\n\n/* Capes & power glows */\n.pup .hero-cape { transform-box: view-box; transform-origin: 76px 36px; animation: pupCape .55s ease-in-out infinite alternate; }\n.pup.power-glow svg { filter: drop-shadow(0 0 14px var(--glow, #38bdf8)); }\n.pup.a-thor.power-glow { --glow: #38bdf8; }\n.pup.a-ironman.power-glow { --glow: #38bdf8; }\n.pup.a-panther.power-glow { --glow: #a855f7; }\n.pup.a-strange.power-glow { --glow: #f97316; }\n.pup.a-moonknight.power-glow { --glow: #f8fafc; }\n.pup.a-wolverine.power-glow { --glow: #facc15; }\n.pup.a-antman.power-glow { --glow: #ef4444; }\n.pup.a-doom.power-glow { --glow: #22c55e; }\n.pup.a-ultron.power-glow { --glow: #ef4444; }\n.pup.a-thanos.power-glow { --glow: #eab308; }\n.pup.a-galactus.power-glow { --glow: #c026d3; }\n.pup.a-greenlantern.power-glow { --glow: #22c55e; }\n.pup.a-shangchi.power-glow { --glow: #f59e0b; }\n.pup.a-scarletwitch.power-glow { --glow: #ef4444; }\n.pup.a-mrfantastic.power-glow { --glow: #3b82f6; }\n.pup.a-invisiblewoman.power-glow { --glow: #38bdf8; }\n.pup.a-humantorch.power-glow { --glow: #f97316; }\n.pup.a-thing.power-glow { --glow: #ea580c; }\n\n.pup.panther-charged .panther-vein { stroke: #c084fc !important; stroke-width: 2.6 !important; filter: drop-shadow(0 0 6px #a855f7); }\n.pup.chubby .body { transform: scale(1.1, 1.14); }\n.pup.a-hulk.chubby .body { transform: scale(1.2, 1.26); }\n\n/* Moving */\n.pup.run .legBF, .pup.run .legFN { animation: pupLegA .32s linear infinite; }\n.pup.run .legBN, .pup.run .legFF { animation: pupLegB .32s linear infinite; }\n.pup.run .whole { animation: pupBob .16s ease-in-out infinite alternate; }\n.pup.run .tail { animation: pupWag .32s ease-in-out infinite alternate; }\n.pup.run .earB { animation: pupEar .32s ease-in-out infinite alternate; }\n.pup.sp-elephant.run .earF, .pup.sp-elephant.walk .earF { animation: pupEleFlap .42s ease-in-out infinite alternate; }\n.pup.sp-elephant.run .trunk, .pup.sp-elephant.walk .trunk { animation: pupTrunk .55s ease-in-out infinite alternate; }\n.pup.zoom .legBF, .pup.zoom .legFN { animation-duration: .2s !important; }\n.pup.zoom .legBN, .pup.zoom .legFF { animation-duration: .2s !important; }\n.pup.walk .legBF, .pup.walk .legFN { animation: pupLegA .6s linear infinite; }\n.pup.walk .legBN, .pup.walk .legFF { animation: pupLegB .6s linear infinite; }\n.pup.walk .tail { animation: pupWag .4s ease-in-out infinite alternate; }\n.pup.a-hulk.run .legBF, .pup.a-hulk.run .legFN, .pup.a-hulk.run .legBN, .pup.a-hulk.run .legFF { animation-duration: .42s; }\n\n/* Poses */\n.pup.sit .whole { transform-origin: 34px 74px; transform: translateY(11px) rotate(-18deg); }\n.pup.sit .legBF, .pup.sit .legBN { transform: rotate(-85deg) scaleY(.5); }\n.pup.sit .legFF, .pup.sit .legFN { transform: rotate(18deg) scaleY(1.27); }\n.pup.sit .tail { animation: pupWag .22s ease-in-out infinite alternate; }\n.pup.sit .head { animation: pupTilt 2.4s ease-in-out infinite; }\n.pup.sit.paw .legFN { transform: rotate(-125deg) scaleY(1.1); animation: pupPaw .5s ease-in-out infinite alternate; }\n.pup.sniff .head, .pup.eat .head { animation: pupSniff .5s ease-in-out infinite alternate; }\n.pup.eat .head { animation-duration: .18s; }\n.pup.sniff .tail, .pup.eat .tail { animation: pupWag .5s ease-in-out infinite alternate; }\n.pup.nap .whole { transform: translateY(10px); }\n.pup.nap .leg { transform: rotate(-80deg) scaleY(.55); }\n.pup.nap .legFF, .pup.nap .legFN { transform: rotate(-95deg) scaleY(.6); }\n.pup.nap .head { transform: rotate(14deg) translate(-2px, 6px); }\n.pup .eyeShut { display: none; }\n.pup.nap .eyeOpen, .pup.pet .eyeOpen { display: none; }\n.pup.nap .eyeShut, .pup.pet .eyeShut { display: inline; }\n.pup.nap .breathe { animation: pupBreathe 1.8s ease-in-out infinite; transform-origin: 55px 56px; }\n.pup.bow .whole, .pup.dig .whole { transform-origin: 38px 76px; transform: rotate(11deg); }\n.pup.bow .legFF, .pup.bow .legFN { transform: rotate(-11deg) scaleY(.62); }\n.pup.bow .tail, .pup.dig .tail { animation: pupWag .15s ease-in-out infinite alternate; }\n.pup.dig .legFF { animation: pupDig .18s linear infinite; }\n.pup.dig .legFN { animation: pupDig .18s linear infinite reverse; }\n.pup.sad .head { transform: rotate(16deg) translateY(4px); }\n.pup.sad .earB, .pup.sad .earF { transform: rotate(38deg); }\n.pup.sad .tail { transform: rotate(40deg); }\n.pup.tug .whole { transform-origin: 34px 76px; transform: rotate(-9deg); }\n.pup.tug .legFF, .pup.tug .legFN { transform: rotate(-24deg); }\n.pup.tug .head { animation: pupShake .14s linear infinite alternate; }\n.pup.tug .tail { animation: pupWag .12s ease-in-out infinite alternate; }\n.pup.dangle .whole { transform-origin: 60px 30px; animation: pupDangle .35s ease-in-out infinite alternate; }\n.pup.dangle .leg { animation: pupWiggle .18s ease-in-out infinite alternate; }\n.pup.dangle .tail { animation: pupWag .2s ease-in-out infinite alternate; }\n.pup.belly .spinner { transform-origin: 62px 46px; transform: translateY(12px) rotate(180deg); }\n.pup.belly .leg { animation: pupWiggle .25s ease-in-out infinite alternate; }\n.pup.belly .eyeOpen { display: none; }\n.pup.belly .eyeShut { display: inline; }\n.pup.pet .tail { animation: pupWag .12s ease-in-out infinite alternate !important; }\n.pup.pet .head { animation: pupNuzzle .7s ease-in-out infinite alternate !important; }\n.pup.look .head { transform: rotate(-16deg); }\n.pup.look .tail { animation: pupWag .18s ease-in-out infinite alternate; }\n.pup.spin .spinner { animation: pupSpin .7s cubic-bezier(.4, 0, .2, 1) 1; }\n.pup.flipT .spinner { animation: pupSpin .9s cubic-bezier(.4, 0, .2, 1) 1 reverse; }\n.pup.roll .spinner { animation: pupRoll 1s ease-in-out 1; transform-origin: 60px 58px; }\n.pup.stretch .whole { transform-origin: 38px 76px; transform: rotate(11deg); }\n.pup.stretch .head { animation: pupYawn 1.4s ease-in-out 1; }\n.pup.vibe .head { animation: pupVibe .42s ease-in-out infinite alternate !important; }\n.pup.vibe .tail { animation: pupWag .24s ease-in-out infinite alternate !important; }\n.pup.typing .tail { animation: pupWag .14s ease-in-out infinite alternate !important; }\n.pup.photo *, .pup.photo { animation: none !important; }\n\n/* Bubbles, hearts, notes, zzz */\n.pup .bubble {\n  position: absolute; left: 44px; bottom: 58px; max-width: 240px; padding: 3px 9px; border-radius: 11px; background: #fff;\n  box-shadow: inset 0 0 0 2px #1f1f1f, 0 2px 6px rgba(15, 23, 42, .12);\n  font: 700 12px/17px \"Segoe UI\", system-ui, sans-serif; color: #1f1f1f;\n  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transform-origin: 0 100%;\n}\n.pup.flipped .bubble { left: auto; right: 44px; transform-origin: 100% 100%; }\n.pup .bubble.show { animation: pupBark var(--bt, 1.6s) ease-out 1 forwards; }\n.pup .hearts { position: absolute; left: 54px; top: -10px; pointer-events: none; }\n.pup.flipped .hearts, .pup.flipped .zz { left: auto; right: 54px; }\n.pup .hearts i { position: absolute; font-style: normal; color: #e11d48; font-size: 13px; animation: pupHeart 1s ease-out 1 forwards; }\n.pup .hearts i.note { color: #2563eb; font-weight: 700; }\n.pup .zz { position: absolute; left: 54px; top: -8px; font: 700 13px/1 \"Segoe UI\", system-ui, sans-serif; color: #64748b; opacity: 0; }\n.pup.nap .zz { animation: pupZz 2.4s ease-out infinite; }\n.pup .cloud { position: absolute; left: 40px; top: -30px; font-size: 22px; line-height: 1; opacity: 0; filter: grayscale(1); }\n.pup .cloud::after { content: '\\2602'; position: absolute; left: 4px; top: 14px; font-size: 11px; color: #60a5fa; }\n.pup.sad .cloud { opacity: .85; animation: pupFloat 1.6s ease-in-out infinite alternate; }\n.pupShadow { position: absolute; bottom: 2px; height: 5px; border-radius: 50%; background: rgba(15, 23, 42, .14); }\n\n/* Ball, treats, kennel */\n.pupToy {\n  position: fixed; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; z-index: 2147483642;\n  pointer-events: auto; cursor: grab; touch-action: none;\n  background: radial-gradient(circle at 35% 35%, #fde047, #eab308 70%);\n  box-shadow: inset 0 0 0 2.5px #1f1f1f; will-change: transform;\n}\n.pupToy:active { cursor: grabbing; }\n.pupToy::after { content: ''; position: absolute; inset: 3px 7px; border-left: 2px solid #1f1f1f; border-right: 2px solid #1f1f1f; border-radius: 50%; opacity: .5; }\n.pupToy.carried { display: none; }\n.pupItem { position: fixed; left: 0; top: 0; font-size: 18px; line-height: 1; will-change: transform; pointer-events: none; transition: opacity .4s; }\n.pupItem.fade { opacity: 0; }\n.pupKennel { position: fixed; right: 10px; bottom: 2px; width: 74px; height: 64px; z-index: 2147483640; pointer-events: none; }\n\n/* Effects, Hero & Villain VFX */\n.pupConf { position: absolute; width: 7px; height: 11px; border-radius: 2px; font-style: normal; animation: pupConf 1.8s cubic-bezier(.2, .6, .4, 1) forwards; }\n.pupSpark { position: absolute; width: 5px; height: 5px; border-radius: 50%; font-style: normal; animation: pupSpark 1.2s ease-out forwards; }\n.pupStar { position: absolute; color: #fbbf24; font-size: 10px; font-style: normal; animation: pupTwinkle 2.2s ease-in-out infinite; opacity: .7; }\n.pupFly { position: absolute; font-size: 18px; line-height: 1; will-change: transform; }\n.pupFly.bf { animation: pupFlap .25s ease-in-out infinite alternate; }\n.pupCat { font-size: 24px; }\n.pupGecko {\n  position: fixed; z-index: 2147483642; border: 0; background: none; padding: 2px;\n  font-size: 20px; line-height: 1; cursor: pointer; transform: rotate(-90deg);\n  animation: pupGecko 3s ease-in-out infinite; transition: top .7s ease-in, opacity .7s; pointer-events: auto;\n}\n.pupGecko.away { top: -40px !important; opacity: 0; }\n.pupLaser {\n  position: fixed; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;\n  background: #ef4444; box-shadow: 0 0 8px 3px rgba(239, 68, 68, .6);\n  z-index: 2147483643; pointer-events: none; display: none;\n}\n\n.heroRing {\n  position: absolute; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%) scale(0.2);\n  animation: heroRing .65s cubic-bezier(.15, .8, .3, 1) forwards;\n}\n.heroArmorPiece {\n  position: absolute; pointer-events: none; border-radius: 6px; border: 2px solid #1f1f1f;\n  box-shadow: 0 0 12px 3px rgba(56, 189, 248, .85);\n  transition: transform .36s cubic-bezier(.22, 1.15, .36, 1), opacity .15s;\n}\n.heroBeam {\n  position: absolute; height: 14px; border-radius: 99px; pointer-events: none;\n  background: linear-gradient(90deg, #e0f2fe, #38bdf8 40%, #facc15 100%);\n  box-shadow: 0 0 18px 6px rgba(56, 189, 248, .85);\n  transform-origin: 0 50%;\n  animation: heroBeam .52s ease-out forwards;\n}\n.heroDebris {\n  position: absolute; border-radius: 3px; border: 1.5px solid #1f1f1f; pointer-events: none;\n  animation: pupConf .95s cubic-bezier(.15, .7, .35, 1) forwards;\n}\n.heroTrail {\n  position: absolute; width: 7px; height: 7px; border-radius: 50%; pointer-events: none;\n  animation: heroTrail .42s ease-out forwards;\n}\n.heroBoltSvg {\n  position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible;\n  filter: drop-shadow(0 0 14px #38bdf8);\n  animation: heroBolt .55s ease-out forwards;\n}\n.heroBifrost {\n  position: absolute; top: 0; bottom: 0; width: 130px; pointer-events: none;\n  transform: translateX(-50%);\n  background: linear-gradient(90deg, rgba(239,68,68,.55), rgba(249,115,22,.6), rgba(250,204,21,.65), rgba(34,197,94,.6), rgba(56,189,248,.75), rgba(168,85,247,.6));\n  box-shadow: 0 0 40px 16px rgba(56, 189, 248, .65);\n  animation: heroBifrost .85s ease-out forwards;\n}\n.heroPortal {\n  position: absolute; width: 104px; height: 104px; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%);\n  border: 6px dashed #f97316;\n  box-shadow: inset 0 0 24px #fbbf24, 0 0 28px 8px rgba(249, 115, 22, .85);\n  background: radial-gradient(circle, rgba(251, 191, 36, .32), rgba(15, 23, 42, .65) 68%, transparent 74%);\n  animation: heroPortalSpin 1.35s linear forwards;\n}\n.heroMoon {\n  position: absolute; width: 130px; height: 130px; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%);\n  background: radial-gradient(circle at 35% 35%, #ffffff, #e2e8f0 60%, #94a3b8 100%);\n  box-shadow: 0 0 55px 22px rgba(248, 250, 252, .82);\n  animation: heroMoonFade 1.5s ease-out forwards;\n}\n.heroPlanet {\n  position: absolute; width: 92px; height: 92px; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%);\n  background: radial-gradient(circle at 32% 32%, #38bdf8, #1d4ed8 58%, #1e1b4b 100%);\n  box-shadow: inset -12px -12px 24px rgba(0, 0, 0, .55), 0 0 32px 8px rgba(192, 38, 211, .75);\n  border: 2px solid #e0f2fe; overflow: hidden;\n  transition: transform .6s ease-in, opacity .3s;\n}\n.heroPlanet::after {\n  content: ''; position: absolute; left: 16px; top: 18px; width: 32px; height: 22px;\n  border-radius: 40% 60% 50% 45%; background: #22c55e; opacity: .88;\n  box-shadow: 28px 26px 0 4px #16a34a, -8px 34px 0 -2px #4ade80;\n}\n.heroSlashSvg {\n  position: absolute; pointer-events: none; overflow: visible;\n  transform: translate(-50%, -50%);\n  filter: drop-shadow(0 0 10px #facc15);\n  animation: heroSlash .65s ease-out forwards;\n}\n.heroPropSpin {\n  position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform;\n  filter: drop-shadow(0 0 8px rgba(56, 189, 248, .75));\n}\n.heroCrater {\n  position: absolute; bottom: 0; pointer-events: none; overflow: visible;\n  transform: translateX(-50%);\n  animation: heroCraterFade 4.4s ease-out forwards;\n}\n.heroTenRing {\n  position: absolute; left: 0; top: 0; width: 28px; height: 13px; border-radius: 50%;\n  pointer-events: none; will-change: transform, opacity; box-sizing: border-box;\n  border: 3.5px solid #fde047;\n  background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.12), rgba(249, 115, 22, 0.35) 75%, transparent);\n  box-shadow: 0 0 12px 3px rgba(249, 115, 22, .92), inset 0 0 6px rgba(254, 240, 138, .9);\n  transition: border-color .25s, box-shadow .25s;\n}\n.heroTenRing.blue {\n  border-color: #7dd3fc;\n  background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.14), rgba(56, 189, 248, 0.35) 75%, transparent);\n  box-shadow: 0 0 12px 3px rgba(56, 189, 248, .92), inset 0 0 6px rgba(224, 242, 254, .9);\n}\n.heroGoldPillar {\n  position: absolute; bottom: 0; width: 126px; height: 62vh; pointer-events: none;\n  transform: translateX(-50%);\n  background: linear-gradient(to top, rgba(245, 158, 11, .92), rgba(253, 224, 71, .55) 45%, rgba(249, 115, 22, 0));\n  filter: blur(2px);\n  animation: heroPillar .62s ease-out forwards;\n}\n.heroGlEmblem {\n  position: absolute; pointer-events: none; transform: translate(-50%, -50%);\n  filter: drop-shadow(0 0 18px #22c55e);\n  animation: heroMoonFade 1.35s ease-out forwards;\n}\n.heroGlConstruct {\n  position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform, opacity;\n  filter: drop-shadow(0 0 16px #22c55e) drop-shadow(0 0 6px #86efac);\n}\n.heroHexMandala {\n  position: absolute; pointer-events: none; transform: translate(-50%, -50%);\n  filter: drop-shadow(0 0 18px #ef4444) drop-shadow(0 0 8px #f43f5e);\n  animation: heroPortalSpin 1.85s linear forwards;\n}\n.heroChaosOrb {\n  position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%;\n  pointer-events: none; will-change: transform, opacity;\n  background: radial-gradient(circle at 35% 35%, #fecdd3, #ef4444 55%, #881337 100%);\n  box-shadow: 0 0 16px 5px rgba(239, 68, 68, .92), 0 0 28px 8px rgba(217, 70, 239, .55);\n}\n.heroChaosRune {\n  position: absolute; pointer-events: none; font: 900 22px/1 \"Segoe UI\", sans-serif;\n  color: #fda4af; text-shadow: 0 0 12px #ef4444, 0 0 4px #881337;\n  animation: pupHeart 1.35s ease-out forwards;\n}\n.heroForceDome {\n  position: absolute; border-radius: 50%; pointer-events: none;\n  transform: translate(-50%, -50%);\n  border: 3.5px solid #7dd3fc;\n  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .45), rgba(56, 189, 248, .22) 55%, rgba(14, 165, 233, .42) 100%);\n  box-shadow: 0 0 28px 8px rgba(56, 189, 248, .75), inset 0 0 22px rgba(224, 242, 254, .85);\n  animation: heroDomePulse 1.5s ease-out forwards;\n}\n.heroForceHex {\n  position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform, opacity;\n  filter: drop-shadow(0 0 12px #38bdf8);\n}\n.heroFlameTrail {\n  position: absolute; border-radius: 50%; pointer-events: none;\n  background: radial-gradient(circle, #ffffff, #fef08a 35%, #f97316 70%, rgba(220, 38, 38, 0));\n  box-shadow: 0 0 14px 4px rgba(249, 115, 22, .85);\n  animation: heroTrail .52s ease-out forwards;\n}\n.heroFirePillar {\n  position: absolute; bottom: 0; width: 130px; height: 64vh; pointer-events: none;\n  transform: translateX(-50%);\n  background: linear-gradient(to top, rgba(239, 68, 68, .92), rgba(249, 115, 22, .68) 45%, rgba(254, 240, 138, 0));\n  filter: blur(2px);\n  animation: heroPillar .62s ease-out forwards;\n}\n.heroElasticFist {\n  position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 50%;\n  pointer-events: none; will-change: transform;\n  background: radial-gradient(circle at 35% 35%, #93c5fd, #2563eb 65%, #1e3a8a 100%);\n  border: 3px solid #ffffff;\n  box-shadow: 0 0 16px 4px rgba(59, 130, 246, .85);\n}\n.heroFF4Flare {\n  position: absolute; pointer-events: none; transform: translate(-50%, -50%);\n  filter: drop-shadow(0 0 24px #38bdf8) drop-shadow(0 0 10px #ffffff);\n  animation: heroMoonFade 1.8s ease-out forwards;\n}\n@keyframes heroDomePulse {\n  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }\n  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }\n  80% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.12); }\n  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28); }\n}\n.heroGammaPillar {\n  position: absolute; bottom: 0; width: 110px; height: 55vh; pointer-events: none;\n  transform: translateX(-50%);\n  background: linear-gradient(to top, rgba(34, 197, 94, .88), rgba(134, 239, 172, .45) 45%, rgba(34, 197, 94, 0));\n  filter: blur(2px);\n  animation: heroPillar .55s ease-out forwards;\n}\n.heroScreenTint {\n  position: fixed; inset: 0; z-index: 2147483646; pointer-events: none;\n  animation: pupFlash .55s ease-out forwards;\n}\n.heroComicPop {\n  position: absolute; pointer-events: none; transform: translate(-50%, -50%);\n  font: 900 34px/1 \"Impact\", \"Arial Black\", \"Segoe UI\", sans-serif;\n  letter-spacing: 2px; color: #bef264;\n  text-shadow: -3px -3px 0 #14532d, 3px -3px 0 #14532d, -3px 3px 0 #14532d, 3px 3px 0 #14532d, 0 6px 18px rgba(34, 197, 94, .95);\n  animation: heroComicPop 1.05s cubic-bezier(.15, 1.3, .3, 1) forwards;\n}\n.heroDust {\n  position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;\n  animation: heroDust 1.8s ease-out forwards;\n}\n.pupQuake {\n  animation: pupQuake .48s cubic-bezier(.36, .07, .19, .97) both;\n}\n.heroWebSvg {\n  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147483640;\n}\n\n/* Paw button, Assemble badge, Hero Power badge & Menu */\n.pupBackdrop {\n  position: fixed; inset: 0; z-index: 2147483644;\n  background: transparent; pointer-events: auto;\n}\n.pupBackdrop[hidden] { display: none !important; }\n.pupDock {\n  position: fixed; left: 12px; bottom: 12px; z-index: 2147483645;\n  display: flex; align-items: center; gap: 6px; pointer-events: none; flex-wrap: wrap;\n}\n.pupToggle {\n  pointer-events: auto; width: 32px; height: 32px;\n  border-radius: 50%; border: 1px solid #e2e8f0; background: rgba(255, 255, 255, .95);\n  display: grid; place-items: center; cursor: pointer; color: #c2410c;\n  box-shadow: 0 2px 8px rgba(15, 23, 42, .16); padding: 0; box-sizing: border-box;\n}\n.pupToggle:hover { background: #fff7ed; }\n.pupToggle.off { color: #94a3b8; }\n.pupFocusBadge {\n  pointer-events: auto; display: none; align-items: center; gap: 4px;\n  padding: 5px 10px; border-radius: 99px; border: 1px solid #fed7aa;\n  background: rgba(255, 247, 237, .96); color: #9a3412;\n  font: 700 11.5px/1 \"Segoe UI\", system-ui, sans-serif; box-shadow: 0 2px 6px rgba(15, 23, 42, .14);\n  cursor: pointer;\n}\n.pupFocusBadge.show { display: inline-flex; }\n.pupHeroBadge {\n  border-color: #93c5fd; background: linear-gradient(135deg, #eff6ff, #fef3c7); color: #1e3a8a;\n}\n.pupHeroBadge:hover { filter: brightness(0.96); }\n\n.pupToggle:focus-visible, .pupMenu button:focus-visible, .pupPhoto a:focus-visible, .pupPhoto button:focus-visible, .pupGecko:focus-visible {\n  outline: 2px solid #f97316; outline-offset: 2px;\n}\n\n.pupMenu {\n  position: fixed; left: 12px; bottom: 52px; z-index: 2147483646;\n  width: min(352px, calc(100vw - 24px)); max-height: min(630px, calc(100vh - 80px)); overflow: auto;\n  background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, .24); pointer-events: auto;\n  font: 13px/1.4 \"Segoe UI\", system-ui, sans-serif; color: #0f172a; text-align: left; box-sizing: border-box;\n}\n.pupMenu *, .pupMenu *::before, .pupMenu *::after { box-sizing: border-box; }\n.pupMenu[hidden] { display: none !important; }\n.pupMenu .ph { display: flex; align-items: center; gap: 8px; padding: 11px 14px 8px; border-bottom: 1px solid #f1f5f9; }\n.pupMenu .ph input { flex: 1; min-width: 0; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 8px; font: 700 13px/1.2 inherit; color: #0f172a; background: #fff; }\n.pupMenu .ps { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; }\n.pupMenu .ps:last-child { border-bottom: 0; }\n.pupMenu .pt { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }\n.pupMenu .meter { display: grid; grid-template-columns: 60px 1fr 56px; gap: 6px; align-items: center; margin: 3px 0; font-size: 12px; }\n.pupMenu .bar { height: 7px; border-radius: 99px; background: #f1f5f9; overflow: hidden; }\n.pupMenu .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fb923c, #f43f5e); font-style: normal; }\n.pupMenu .btns { display: flex; flex-wrap: wrap; gap: 5px; }\n.pupMenu .btns button { border: 1px solid #e2e8f0; background: #fff; border-radius: 99px; padding: 4px 9px; font: 600 11.5px/1.3 inherit; cursor: pointer; color: #0f172a; margin: 0; }\n.pupMenu .btns button:hover { background: #fff7ed; border-color: #fdba74; }\n.pupMenu .btns button.on { background: #ffedd5; border-color: #fb923c; color: #9a3412; }\n.pupMenu .btns button.vil { border-color: #e9d5ff; }\n.pupMenu .btns button.vil.on { background: #f3e8ff; border-color: #a855f7; color: #6b21a8; }\n.pupMenu .btns button.assemble { background: linear-gradient(135deg, #1d4ed8, #dc2626); color: #fff; border-color: #1e3a8a; font-weight: 700; }\n.pupMenu .btns button.assemble:hover { filter: brightness(1.08); }\n.pupMenu .btns button.ff4 { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border-color: #1e40af; font-weight: 700; }\n.pupMenu .btns button.ff4:hover { filter: brightness(1.08); }\n.pupMenu label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 5px 0; font-size: 12.5px; color: #0f172a; cursor: pointer; }\n.pupMenu select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px 6px; font: 12.5px inherit; max-width: 170px; background: #fff; color: #0f172a; }\n.pupMenu input[type=range] { width: 130px; }\n.pupMenu .small { font-size: 11.5px; color: #64748b; }\n.pupMenu .stepper { display: inline-flex; align-items: center; gap: 6px; }\n.pupMenu .stepper button { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; color: #0f172a; }\n.pupMenu .stepper button:hover { background: #ffedd5; border-color: #fb923c; }\n.pupMenu kbd { display: inline-block; min-width: 16px; padding: 0 4px; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; font: 700 11px/16px inherit; text-align: center; background: #f8fafc; color: #0f172a; }\n\n/* Photo booth */\n.pupPhoto {\n  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2147483647;\n  background: #fff; border-radius: 14px; padding: 18px 20px; text-align: center; pointer-events: auto;\n  box-shadow: 0 16px 40px rgba(15, 23, 42, .32); display: grid; gap: 8px; min-width: 260px;\n  font: 13px/1.4 \"Segoe UI\", system-ui, sans-serif; color: #0f172a; box-sizing: border-box;\n}\n.pupPhoto img { width: min(420px, 80vw); height: auto; border-radius: 8px; box-shadow: 0 0 0 1px #e2e8f0; display: block; margin: 0 auto; }\n.pupPhoto .gB { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }\n.pupPhoto .small { font-size: 11.5px; color: #64748b; }\n.pupPhoto a, .pupPhoto button {\n  border: 1px solid #e2e8f0; background: #fff; border-radius: 99px; padding: 5px 14px;\n  font: 600 12.5px/1.3 \"Segoe UI\", system-ui, sans-serif; cursor: pointer; color: #0f172a; text-decoration: none;\n}\n.pupPhoto a.pri { background: #f97316; border-color: #f97316; color: #fff; }\n.pupFlash { position: fixed; inset: 0; z-index: 2147483646; background: #fff; pointer-events: none; animation: pupFlash .5s ease-out forwards; }\n\n/* Keyframes */\n@keyframes pupLegA { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }\n@keyframes pupLegB { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }\n@keyframes pupBob { from { transform: translateY(0); } to { transform: translateY(-3px); } }\n@keyframes pupWag { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }\n@keyframes pupEar { from { transform: rotate(0); } to { transform: rotate(-12deg); } }\n@keyframes pupEleFlap { from { transform: rotate(-8deg); } to { transform: rotate(14deg); } }\n@keyframes pupTrunk { from { transform: rotate(-6deg); } to { transform: rotate(12deg); } }\n@keyframes pupTilt { 0%, 40%, 100% { transform: rotate(0); } 55%, 80% { transform: rotate(-12deg); } }\n@keyframes pupSniff { from { transform: rotate(12deg) translateY(3px); } to { transform: rotate(20deg) translateY(6px); } }\n@keyframes pupBreathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.05); } }\n@keyframes pupZz { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -22px) scale(1.2); } }\n@keyframes pupHeart { 0% { opacity: 0; transform: translateY(4px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) scale(1.15); } }\n@keyframes pupNuzzle { from { transform: rotate(-4deg); } to { transform: rotate(-14deg) translateY(-1px); } }\n@keyframes pupSpin { 0% { transform: rotate(0); } 100% { transform: rotate(-360deg); } }\n@keyframes pupRoll { 0% { transform: rotate(0); } 50% { transform: translateY(6px) rotate(180deg); } 100% { transform: rotate(360deg); } }\n@keyframes pupBark { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 10% { opacity: 1; transform: translateY(0) scale(1.04); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }\n@keyframes pupPaw { from { transform: rotate(-125deg) scaleY(1.1); } to { transform: rotate(-140deg) scaleY(1.1); } }\n@keyframes pupDig { 0%, 100% { transform: rotate(-30deg) scaleY(.7); } 50% { transform: rotate(25deg) scaleY(.7); } }\n@keyframes pupShake { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }\n@keyframes pupWiggle { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }\n@keyframes pupDangle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }\n@keyframes pupVibe { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(8deg) translateY(-2px); } }\n@keyframes pupYawn { 0%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(-22deg); } }\n@keyframes pupFloat { from { transform: translateY(0); } to { transform: translateY(-4px); } }\n@keyframes pupHover { from { transform: translateY(0); } to { transform: translateY(-5px); } }\n@keyframes pupFlame { from { transform: scaleY(0.85) scaleX(0.92); opacity: 0.85; } to { transform: scaleY(1.38) scaleX(1.12); opacity: 1; } }\n@keyframes pupPulse { from { opacity: 0.72; } to { opacity: 1; } }\n@keyframes pupGammaShake { from { transform: translate(-3px, 1px) rotate(-3deg); } to { transform: translate(3px, -1px) rotate(3deg); } }\n@keyframes pupCape { from { transform: rotate(-7deg); } to { transform: rotate(10deg); } }\n@keyframes heroRing { 0% { opacity: .95; transform: translate(-50%, -50%) scale(.15); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.5); } }\n@keyframes heroBeam { 0% { opacity: 1; transform: scaleX(0.05) scaleY(1.4); } 30% { opacity: 1; transform: scaleX(1) scaleY(1); } 100% { opacity: 0; transform: scaleX(1) scaleY(0.2); } }\n@keyframes heroTrail { 0% { opacity: .92; transform: scale(1); } 100% { opacity: 0; transform: scale(0.1) translateY(14px); } }\n@keyframes heroBolt { 0% { opacity: 1; } 30% { opacity: 0.25; } 55% { opacity: 1; } 100% { opacity: 0; } }\n@keyframes heroBifrost { 0% { opacity: 0; transform: translateX(-50%) scaleX(0.2); } 18% { opacity: .95; transform: translateX(-50%) scaleX(1.15); } 75% { opacity: .8; transform: translateX(-50%) scaleX(1); } 100% { opacity: 0; transform: translateX(-50%) scaleX(0.1); } }\n@keyframes heroPortalSpin { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(0deg); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(120deg); } 82% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(480deg); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(600deg); } }\n@keyframes heroMoonFade { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } 25% { opacity: .95; transform: translate(-50%, -50%) scale(1.05); } 75% { opacity: .9; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); } }\n@keyframes heroSlash { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); } 22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); } }\n@keyframes heroDust { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }\n@keyframes pupConf { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }\n@keyframes pupSpark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }\n@keyframes pupTwinkle { 0%, 100% { opacity: .2; transform: scale(.8); } 50% { opacity: .9; transform: scale(1.15); } }\n@keyframes pupFlap { from { filter: none; } to { filter: brightness(1.15); } }\n@keyframes pupGecko { 0%, 70%, 100% { margin-top: 0; } 80% { margin-top: -6px; } 90% { margin-top: -2px; } }\n@keyframes pupFlash { from { opacity: .85; } to { opacity: 0; } }\n@keyframes pupQuake {\n  0%, 100% { transform: translate(0, 0); }\n  10% { transform: translate(-10px, 7px); }\n  22% { transform: translate(11px, -8px); }\n  34% { transform: translate(-9px, 6px); }\n  46% { transform: translate(8px, -6px); }\n  60% { transform: translate(-6px, 4px); }\n  74% { transform: translate(5px, -3px); }\n  88% { transform: translate(-2px, 2px); }\n}\n@keyframes heroCraterFade {\n  0% { opacity: 0; transform: translateX(-50%) scaleX(0.35); }\n  8% { opacity: 1; transform: translateX(-50%) scaleX(1.04); }\n  75% { opacity: 0.95; transform: translateX(-50%) scaleX(1); }\n  100% { opacity: 0; transform: translateX(-50%) scaleX(1); }\n}\n@keyframes heroPillar {\n  0% { opacity: 0.95; transform: translateX(-50%) scaleY(0.15) scaleX(0.6); transform-origin: 50% 100%; }\n  30% { opacity: 0.9; transform: translateX(-50%) scaleY(1.1) scaleX(1.15); transform-origin: 50% 100%; }\n  100% { opacity: 0; transform: translateX(-50%) scaleY(1.25) scaleX(1.5); transform-origin: 50% 100%; }\n}\n@keyframes heroComicPop {\n  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.25) rotate(-14deg); }\n  20% { opacity: 1; transform: translate(-50%, -65%) scale(1.28) rotate(-5deg); }\n  65% { opacity: 1; transform: translate(-50%, -85%) scale(1.05) rotate(-3deg); }\n  100% { opacity: 0; transform: translate(-50%, -115%) scale(0.95) rotate(0deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #pupLayer *, #pupFx *, .pupGecko { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }\n}\n@media print {\n  :host { display: none !important; }\n}\n";
   shadow.appendChild(styleTag);
 
   // Base containers
@@ -90,7 +90,7 @@
     sv('circle', { cx: '18.5', cy: '10', r: '2.2' })
   ]);
   var btn = el('button', {
-    type: 'button', cls: 'pupToggle', id: 'pupToggle', title: 'Companion menu',
+    type: 'button', cls: 'pupToggle', id: 'pupToggle', title: 'Click: menu · Double-click: hide/show all',
     'aria-label': 'Companion menu', 'aria-expanded': 'false', 'aria-controls': 'pupMenu'
   }, [pawSvg]);
 
@@ -103,6 +103,7 @@
     title: 'Focus timer (click to open menu)', 'aria-label': 'Focus timer'
   });
 
+  var backdrop = el('div', { cls: 'pupBackdrop', id: 'pupBackdrop', hidden: true, 'aria-hidden': 'true' });
   var dock = el('div', { cls: 'pupDock' }, [btn, heroBadge, focusBadge]);
   var menu = el('div', { cls: 'pupMenu', id: 'pupMenu', role: 'dialog', 'aria-label': 'Companion menu', hidden: true });
 
@@ -112,8 +113,16 @@
   shadow.appendChild(kennel);
   shadow.appendChild(toy);
   shadow.appendChild(laserEl);
+  shadow.appendChild(backdrop);
   shadow.appendChild(dock);
   shadow.appendChild(menu);
+
+  function setMenuOpen(open) {
+    menu.hidden = !open;
+    backdrop.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) renderMenu();
+  }
 
   // ---------- Registries: Species, Breeds, 10 Avengers Heroes, 4 Iconic Villains ----------
   var SPECIES_LIST = [
@@ -161,7 +170,8 @@
     elephant: { label: 'Ellie', hero: 'Elephant', emoji: '🐘', calls: ['Pffrrt! 🐘', 'Toot toot!', 'Bwaaah!'], happyCalls: ['Toot! ♥', 'Pffrt!', '♥'], snd: 'trumpet' }
   };
 
-  var HERO_KEYS = ['ironman', 'hulk', 'thor', 'cap', 'spidey', 'antman', 'moonknight', 'wolverine', 'strange', 'panther', 'greenlantern', 'shangchi'];
+  var HERO_KEYS = ['ironman', 'hulk', 'thor', 'cap', 'spidey', 'antman', 'moonknight', 'wolverine', 'strange', 'panther', 'greenlantern', 'shangchi', 'scarletwitch', 'mrfantastic', 'invisiblewoman', 'humantorch', 'thing'];
+  var FF4_KEYS = ['mrfantastic', 'invisiblewoman', 'humantorch', 'thing'];
   var VILLAIN_KEYS = ['doom', 'ultron', 'thanos', 'galactus'];
 
   var SUPER_OUTFITS = {
@@ -178,6 +188,11 @@
     panther:    { name: 'Black Panther',   short: '🐆 Panther',    btn: '💜 Kinetic',   scale: 1,    fly: false, villain: false },
     greenlantern:{ name: 'Green Lantern',  short: '💚 G. Lantern', btn: '💚 Construct', scale: 1,    fly: true,  villain: false },
     shangchi:   { name: 'Shang-Chi',       short: '🟠 Shang-Chi',  btn: '🟠 10 Rings',  scale: 1,    fly: false, villain: false },
+    scarletwitch:{ name: 'Scarlet Witch',  short: '🔮 Scarlet W.', btn: '🔴 Chaos Magic',scale: 1,    fly: true,  villain: false },
+    mrfantastic:{ name: 'Mr. Fantastic',   short: '4️⃣ Mr. Fant.',  btn: '🌀 Elastic',    scale: 1,    fly: false, villain: false },
+    invisiblewoman:{ name: 'Invisible Woman',short: '💠 Invis. Woman',btn: '🛡️ Force Field',scale: 1,   fly: false, villain: false },
+    humantorch: { name: 'Human Torch',     short: '🔥 Human Torch',btn: '☀️ Supernova',  scale: 1,    fly: true,  villain: false },
+    thing:      { name: 'The Thing',       short: '🪨 The Thing',  btn: '💥 Clobberin\'',scale: 1.58, fly: false, villain: false },
     // Villains
     doom:       { name: 'Doctor Doom',     short: '🟢 Dr Doom',    btn: '⚡ Latveria',  scale: 1.08, fly: true,  villain: true },
     ultron:     { name: 'Ultron',          short: '🤖 Ultron',     btn: '🔴 Drones',    scale: 1.08, fly: true,  villain: true },
@@ -231,6 +246,17 @@
               ]),
               sv('g', { 'class': 'acc acc-shangchi' }, [
                 sv('path', { d: 'M30 63 h10 l-1 13 h-9 z', fill: '#18181b', stroke: '#1f1f1f', 'stroke-width': '1.8' })
+              ]),
+              sv('g', { 'class': 'acc acc-scarletwitch' }, [
+                sv('path', { d: 'M30 62 h10 l-1 14 h-9 z', fill: '#991b1b', stroke: '#1f1f1f', 'stroke-width': '2' })
+              ]),
+              sv('g', { 'class': 'acc acc-mrfantastic acc-invisiblewoman' }, [
+                sv('path', { d: 'M30 62 h10 l-1 14 h-9 z', fill: '#1d4ed8', stroke: '#1f1f1f', 'stroke-width': '2' }),
+                sv('path', { d: 'M30 63 h10', stroke: '#ffffff', 'stroke-width': '2.4' })
+              ]),
+              sv('g', { 'class': 'acc acc-humantorch' }, [
+                sv('path', { d: 'M30 62 h10 l-1 14 h-9 z', fill: '#ea580c', stroke: '#fef08a', 'stroke-width': '1.6' }),
+                sv('path', { 'class': 'repulsor-flame', d: 'M31 76 L34.5 93 L38 76 Z', fill: '#f97316' })
               ])
             ]),
 
@@ -274,6 +300,18 @@
                   sv('path', { d: 'M67 61 h11 M67 64 h11 M67 67 h11 M67 70 h11 M67 73 h11', stroke: '#f59e0b', 'stroke-width': '2.3', 'stroke-linecap': 'round' }),
                   sv('path', { d: 'M69 61 h7 M69 64 h7 M69 67 h7 M69 70 h7 M69 73 h7', stroke: '#fef08a', 'stroke-width': '1', 'stroke-linecap': 'round' })
                 ])
+              ]),
+              sv('g', { 'class': 'acc acc-scarletwitch' }, [
+                sv('path', { d: 'M68 62 h10 l-1 14 h-9 z', fill: '#991b1b', stroke: '#1f1f1f', 'stroke-width': '2' }),
+                sv('circle', { 'class': 'arc-glow', cx: '73', cy: '74', r: '4.5', fill: 'rgba(239,68,68,0.55)', stroke: '#fda4af', 'stroke-width': '1.2' })
+              ]),
+              sv('g', { 'class': 'acc acc-mrfantastic acc-invisiblewoman' }, [
+                sv('path', { d: 'M68 62 h10 l-1 14 h-9 z', fill: '#1d4ed8', stroke: '#1f1f1f', 'stroke-width': '2' }),
+                sv('path', { d: 'M68 63 h10', stroke: '#ffffff', 'stroke-width': '2.4' })
+              ]),
+              sv('g', { 'class': 'acc acc-humantorch' }, [
+                sv('path', { d: 'M68 62 h10 l-1 14 h-9 z', fill: '#ea580c', stroke: '#fef08a', 'stroke-width': '1.6' }),
+                sv('path', { 'class': 'repulsor-flame', d: 'M69 76 L72.5 93 L76 76 Z', fill: '#f97316' })
               ])
             ]),
 
@@ -355,6 +393,10 @@
             ]),
             sv('g', { 'class': 'acc acc-doom hero-cape' }, [
               sv('path', { d: 'M74 32 L16 20 Q6 40 14 59 L72 55 Z', fill: '#15803d', stroke: '#1f1f1f', 'stroke-width': '2.4', 'stroke-linejoin': 'round' })
+            ]),
+            sv('g', { 'class': 'acc acc-scarletwitch hero-cape' }, [
+              sv('path', { d: 'M74 32 L14 19 Q5 40 14 60 L72 55 Z', fill: '#991b1b', stroke: '#1f1f1f', 'stroke-width': '2.4', 'stroke-linejoin': 'round' }),
+              sv('path', { d: 'M20 26 L68 35 M18 48 L66 49', stroke: '#ef4444', 'stroke-width': '1.6', 'stroke-linecap': 'round' })
             ])
             ]),
 
@@ -566,6 +608,49 @@
                 sv('path', { d: 'M42 30 v28', stroke: '#f59e0b', 'stroke-width': '1.2', 'stroke-dasharray': '3 3' })
               ]),
 
+              // --- 13. SCARLET WITCH CHAOS CORSET & CRIMSON RUNES ---
+              sv('g', { 'class': 'acc acc-scarletwitch' }, [
+                sv('path', { d: 'M26 45 q0-15 16-16 h32 q14 0 16 15 q2 14-14 16 h-34 q-16 0-16-15z', fill: '#7f1d1d', stroke: '#1f1f1f', 'stroke-width': '2.6' }),
+                sv('path', { d: 'M42 29 h28 l6 12 l-8 14 h-22 l-6-13 z', fill: '#dc2626', stroke: '#1f1f1f', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                sv('path', { d: 'M48 35 l16 14 M64 35 l-16 14', stroke: '#fca5a5', 'stroke-width': '1.8', 'stroke-linecap': 'round' }),
+                sv('circle', { 'class': 'arc-glow', cx: '56', cy: '42', r: '4.2', fill: '#ef4444', stroke: '#fecdd3', 'stroke-width': '1.3' }),
+                sv('path', { 'class': 'repulsor-flame', d: 'M48 61 L55 77 L62 61 Z', fill: '#ef4444' })
+              ]),
+
+              // --- 14 & 15. FANTASTIC FOUR SUIT (MR. FANTASTIC & INVISIBLE WOMAN) ---
+              sv('g', { 'class': 'acc acc-mrfantastic acc-invisiblewoman' }, [
+                sv('path', { d: 'M26 45 q0-15 16-16 h32 q14 0 16 15 q2 14-14 16 h-34 q-16 0-16-15z', fill: '#2563eb', stroke: '#1f1f1f', 'stroke-width': '2.6' }),
+                // Crisp white collar/shoulder yoke & white utility belt
+                sv('path', { d: 'M70 30 q12 1 16 11 l-8 7 l-10-14 z', fill: '#ffffff', stroke: '#1f1f1f', 'stroke-width': '1.6', 'stroke-linejoin': 'round' }),
+                sv('path', { d: 'M45 29 v31', stroke: '#ffffff', 'stroke-width': '4.5' }),
+                sv('path', { d: 'M45 29 v31', stroke: '#1f1f1f', 'stroke-width': '1.2' }),
+                // Classic Fantastic Four "4" emblem on chest!
+                sv('circle', { cx: '65', cy: '44', r: '7.5', fill: '#ffffff', stroke: '#1e3a8a', 'stroke-width': '1.8' }),
+                sv('text', { x: '65', y: '48', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '900', 'font-family': 'Segoe UI, sans-serif', fill: '#1d4ed8', text: '4' })
+              ]),
+
+              // --- 16. HUMAN TORCH BLAZING PLASMA SUIT + "4" EMBLEM ---
+              sv('g', { 'class': 'acc acc-humantorch' }, [
+                sv('path', { d: 'M26 45 q0-15 16-16 h32 q14 0 16 15 q2 14-14 16 h-34 q-16 0-16-15z', fill: '#ea580c', stroke: '#fef08a', 'stroke-width': '2.4' }),
+                sv('path', { d: 'M32 36 q18-6 48 0 M32 50 q18 6 48 0', fill: 'none', stroke: '#fef08a', 'stroke-width': '2', 'stroke-linecap': 'round' }),
+                sv('circle', { 'class': 'arc-glow', cx: '65', cy: '44', r: '7.5', fill: '#fef08a', stroke: '#dc2626', 'stroke-width': '1.8' }),
+                sv('text', { x: '65', y: '48', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '900', 'font-family': 'Segoe UI, sans-serif', fill: '#dc2626', text: '4' }),
+                sv('path', { 'class': 'repulsor-flame', d: 'M46 61 L55 80 L64 61 Z', fill: '#f97316' }),
+                sv('path', { 'class': 'repulsor-flame', d: 'M50 61 L55 72 L60 61 Z', fill: '#ffffff' })
+              ]),
+
+              // --- 17. THE THING CRAGGY ROCKY HIDE + BLUE "4" TRUNKS ---
+              sv('g', { 'class': 'acc acc-thing' }, [
+                sv('path', { d: 'M40 27 q16-9 32-3 q16 4 19 19 q2 14-12 18 h-25', fill: '#ea580c', stroke: '#1f1f1f', 'stroke-width': '3', 'stroke-linejoin': 'round' }),
+                // Cobblestone rock plate cracks!
+                sv('path', { d: 'M52 30 l6 7 l-4 8 l7 7 M66 29 l5 9 l8 3 M60 44 l12 2', fill: 'none', stroke: '#7c2d12', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+                // Blue Fantastic Four trunks + white belt + "4" buckle!
+                sv('path', { d: 'M22 45 q0-15 18-17 h13 v32 h-15 q-16 0-16-15 z', fill: '#2563eb', stroke: '#1f1f1f', 'stroke-width': '2.4', 'stroke-linejoin': 'round' }),
+                sv('rect', { x: '48', y: '29', width: '5', height: '30', fill: '#ffffff', stroke: '#1f1f1f', 'stroke-width': '1.4' }),
+                sv('circle', { cx: '50.5', cy: '44', r: '5.5', fill: '#ffffff', stroke: '#1d4ed8', 'stroke-width': '1.6' }),
+                sv('text', { x: '50.5', y: '47.2', 'text-anchor': 'middle', 'font-size': '9', 'font-weight': '900', 'font-family': 'Segoe UI, sans-serif', fill: '#1d4ed8', text: '4' })
+              ]),
+
               // --- VILLAIN 1: DOCTOR DOOM ARMOR + GREEN TUNIC ---
               sv('g', { 'class': 'acc acc-doom' }, [
                 sv('path', { d: 'M26 45 q0-15 16-16 h32 q14 0 16 15 q2 14-14 16 h-34 q-16 0-16-15z', fill: '#15803d', stroke: '#1f1f1f', 'stroke-width': '2.4' }),
@@ -649,6 +734,17 @@
               sv('g', { 'class': 'acc acc-shangchi' }, [
                 sv('path', { d: 'M34 62 h11 l-1 14 h-10 z', fill: '#18181b', stroke: '#1f1f1f', 'stroke-width': '1.8' }),
                 sv('path', { d: 'M34 69 h10', stroke: '#b91c1c', 'stroke-width': '2.2' })
+              ]),
+              sv('g', { 'class': 'acc acc-scarletwitch' }, [
+                sv('path', { d: 'M34 61 h11 l-1 15 h-10 z', fill: '#991b1b', stroke: '#1f1f1f', 'stroke-width': '2' })
+              ]),
+              sv('g', { 'class': 'acc acc-mrfantastic acc-invisiblewoman' }, [
+                sv('path', { d: 'M34 61 h11 l-1 15 h-10 z', fill: '#1d4ed8', stroke: '#1f1f1f', 'stroke-width': '2' }),
+                sv('path', { d: 'M34 63 h11', stroke: '#ffffff', 'stroke-width': '2.4' })
+              ]),
+              sv('g', { 'class': 'acc acc-humantorch' }, [
+                sv('path', { d: 'M34 61 h11 l-1 15 h-10 z', fill: '#ea580c', stroke: '#fef08a', 'stroke-width': '1.6' }),
+                sv('path', { 'class': 'repulsor-flame', d: 'M35 76 L39 94 L43 76 Z', fill: '#f97316' })
               ])
             ]),
 
@@ -740,6 +836,27 @@
                   sv('path', { 'class': 'arc-glow', d: 'M71 60 h12 M71 63.2 h12 M71 66.4 h12 M71 69.6 h12 M71 72.8 h12', stroke: '#f59e0b', 'stroke-width': '2.5', 'stroke-linecap': 'round' }),
                   sv('path', { d: 'M73 60 h8 M73 63.2 h8 M73 66.4 h8 M73 69.6 h8 M73 72.8 h8', stroke: '#fef08a', 'stroke-width': '1.1', 'stroke-linecap': 'round' })
                 ])
+              ]),
+              // SCARLET WITCH GLOWING CHAOS HEX SPHERE ON PAW
+              sv('g', { 'class': 'acc acc-scarletwitch' }, [
+                sv('path', { d: 'M72 61 h11 l-1 15 h-10 z', fill: '#991b1b', stroke: '#1f1f1f', 'stroke-width': '2' }),
+                sv('circle', { 'class': 'arc-glow', cx: '83', cy: '71', r: '6.2', fill: 'rgba(239,68,68,0.65)', stroke: '#fecdd3', 'stroke-width': '1.5' }),
+                sv('circle', { cx: '83', cy: '71', r: '2.5', fill: '#ffffff' })
+              ]),
+              // MR. FANTASTIC & INVISIBLE WOMAN WHITE GLOVES
+              sv('g', { 'class': 'acc acc-mrfantastic acc-invisiblewoman' }, [
+                sv('path', { d: 'M72 62 h11 l-1 14 h-10 z', fill: '#ffffff', stroke: '#1f1f1f', 'stroke-width': '2' }),
+                sv('path', { d: 'M72 63 h11', stroke: '#1d4ed8', 'stroke-width': '2.4' })
+              ]),
+              // HUMAN TORCH BLAZING PAW
+              sv('g', { 'class': 'acc acc-humantorch' }, [
+                sv('path', { d: 'M72 61 h11 l-1 15 h-10 z', fill: '#ea580c', stroke: '#fef08a', 'stroke-width': '1.6' }),
+                sv('path', { 'class': 'repulsor-flame', d: 'M73 76 L77 94 L81 76 Z', fill: '#f97316' })
+              ]),
+              // THE THING CRAGGY ROCKY FIST
+              sv('g', { 'class': 'acc acc-thing' }, [
+                sv('path', { d: 'M70 52 q-4 12 -1 24 h13 q3-12 0-24 z', fill: '#ea580c', stroke: '#1f1f1f', 'stroke-width': '2.8' }),
+                sv('path', { d: 'M71 61 h11 M75 61 v8 M71 69 h11', fill: 'none', stroke: '#7c2d12', 'stroke-width': '1.8' })
               ])
             ]),
 
@@ -1105,6 +1222,39 @@
                 sv('path', { d: 'M81 22 q16-4 32 0', fill: 'none', stroke: '#dc2626', 'stroke-width': '2.8', 'stroke-linecap': 'round' }),
                 sv('path', { d: 'M81 22 l-9 3 M82 23 l-7 6', fill: 'none', stroke: '#dc2626', 'stroke-width': '2.2', 'stroke-linecap': 'round' }),
                 sv('circle', { 'class': 'arc-glow', cx: '101', cy: '20.5', r: '2', fill: '#fde047', stroke: '#9a3412', 'stroke-width': '0.8' })
+              ]),
+
+              // 13. Scarlet Witch Iconic Crimson Tiara Crown + Glowing Chaos Eyes
+              sv('g', { 'class': 'acc acc-scarletwitch' }, [
+                // Auburn-crimson flowing hair crest
+                sv('path', { d: 'M76 28 q2-15 20-15 q13 0 18 9 q-16-3-28 5 q-5 4-10 1 z', fill: '#7f1d1d', stroke: '#1f1f1f', 'stroke-width': '1.6' }),
+                // Iconic M-shaped Scarlet Witch Crown!
+                sv('path', { d: 'M86 22 L95 7 L102 16 L110 6 L115 21 Q102 18 86 22 Z', fill: '#dc2626', stroke: '#1f1f1f', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                sv('path', { d: 'M95 11 L102 17 L109 10', fill: 'none', stroke: '#fca5a5', 'stroke-width': '1.2' }),
+                sv('circle', { 'class': 'arc-glow', cx: '104', cy: '29', r: '2.8', fill: '#ef4444' })
+              ]),
+
+              // 14. Mr. Fantastic Silver-White Temples
+              sv('g', { 'class': 'acc acc-mrfantastic' }, [
+                sv('path', { d: 'M82 22 q6-11 20-9 q8 1 11 8 q-12-4-22 1 z', fill: '#1f2937', stroke: '#1f1f1f', 'stroke-width': '1.6' }),
+                sv('path', { d: 'M85 20 q5-4 10-2', stroke: '#f8fafc', 'stroke-width': '3.2', 'stroke-linecap': 'round' })
+              ]),
+
+              // 15. Invisible Woman Golden-Blonde Hair Sweep
+              sv('g', { 'class': 'acc acc-invisiblewoman' }, [
+                sv('path', { d: 'M78 25 q3-14 21-13 q11 1 15 9 q-14-4-26 3 q-5 3-10 1 z', fill: '#facc15', stroke: '#1f1f1f', 'stroke-width': '1.6', 'stroke-linejoin': 'round' })
+              ]),
+
+              // 16. Human Torch Blazing Flame Crown + White-Hot Eyes
+              sv('g', { 'class': 'acc acc-humantorch' }, [
+                sv('path', { 'class': 'arc-glow', d: 'M82 19 Q80 6 89 11 Q93 -2 100 9 Q106 -1 110 11 Q117 7 114 20 Q98 16 82 19 Z', fill: '#fef08a', stroke: '#dc2626', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                sv('circle', { 'class': 'arc-glow', cx: '104', cy: '29', r: '3', fill: '#ffffff' })
+              ]),
+
+              // 17. The Thing Craggy Stone Brow Ridge
+              sv('g', { 'class': 'acc acc-thing' }, [
+                sv('path', { d: 'M88 21 q10-5 24 1 l-2 5 q-11-3-22-1 z', fill: '#c2410c', stroke: '#1f1f1f', 'stroke-width': '2', 'stroke-linejoin': 'round' }),
+                sv('path', { d: 'M96 19 v5 M104 19 v5', stroke: '#7c2d12', 'stroke-width': '1.6' })
               ]),
 
               // VILLAIN 1: Doctor Doom Green Hood + Iron Mask
@@ -2493,6 +2643,491 @@
     played(1); start();
   }
 
+  // --- 13. SCARLET WITCH: LEVITATION + ROTATING CHAOS HEX MANDALA + ORBITING CHAOS ORBS + REALITY BEAM ---
+  function scarletWitchPower(d, isIntro) {
+    if (!d || !isVisibleHere()) return;
+    d.hero = 'scarletwitch'; d.paint();
+    d.suitBusy = true; d.follow = false; d.goal = null; d.goalY = null; d.flying = true; d.hold = true;
+    d.flag('power-glow', true);
+    var startY = d.y, hoverY = Math.max(d.y + 40, Math.min(H() * 0.48, 185));
+    var cx = d.centerX(), cy = H() - 2 - hoverY - d.H / 2;
+
+    // Giant Rotating Crimson Chaos Hex Mandala (concentric octagram & arcane rings)
+    var mandala = sv('svg', { 'class': 'heroHexMandala', width: '166', height: '166', viewBox: '0 0 166 166' }, [
+      sv('circle', { cx: '83', cy: '83', r: '74', fill: 'rgba(239, 68, 68, 0.14)', stroke: '#ef4444', 'stroke-width': '3.5', 'stroke-dasharray': '10 6' }),
+      sv('circle', { cx: '83', cy: '83', r: '56', fill: 'none', stroke: '#fda4af', 'stroke-width': '2.4' }),
+      sv('rect', { x: '43', y: '43', width: '80', height: '80', fill: 'none', stroke: '#ef4444', 'stroke-width': '3' }),
+      sv('rect', { x: '43', y: '43', width: '80', height: '80', fill: 'none', stroke: '#f43f5e', 'stroke-width': '3', transform: 'rotate(45 83 83)' }),
+      sv('polygon', { points: '83,22 136,114 30,114', fill: 'none', stroke: '#fecdd3', 'stroke-width': '2' }),
+      sv('polygon', { points: '83,144 136,52 30,52', fill: 'none', stroke: '#fecdd3', 'stroke-width': '2' })
+    ]);
+    mandala.style.left = cx + 'px'; mandala.style.top = cy + 'px';
+    fx.appendChild(mandala);
+    setTimeout(function () { mandala.remove(); }, 1900);
+
+    // Spawn 6 Orbiting Scarlet Chaos Reality Orbs!
+    var orbs = [];
+    for (var i = 0; i < 6; i++) {
+      var oEl = el('div', { cls: 'heroChaosOrb' });
+      fx.appendChild(oEl);
+      orbs.push({ el: oEl, phase: (i / 6) * Math.PI * 2 });
+    }
+
+    // Floating Chaos Runes
+    var runes = ['ᚦ', 'ᛟ', '✦', '◈', 'ᛉ', 'ᚱ'];
+    runes.forEach(function (rn, idx) {
+      setTimeout(function () {
+        var rNode = el('div', { cls: 'heroChaosRune', text: rn });
+        rNode.style.left = (cx + rnd(-85, 85)).toFixed(0) + 'px';
+        rNode.style.top = (cy + rnd(-65, 55)).toFixed(0) + 'px';
+        fx.appendChild(rNode);
+        setTimeout(function () { rNode.remove(); }, 1400);
+      }, idx * 110);
+    });
+
+    shockwave(d.centerX(), d.screenCenterY(), '#ef4444', 180);
+    sparkBurst(d.centerX(), d.screenCenterY(), ['#ef4444', '#f43f5e', '#e879f9', '#ffffff'], 28, 125);
+    d.say(isIntro ? 'Chaos Magic! 🔮🔴' : 'NO MORE LIMITS!! 🔴✨', 2500);
+    sound('portal');
+
+    var t0 = performance.now(), fired = false;
+    function animSW(now) {
+      var elap = now - t0;
+      if (!d || getCfg(d.cfgIdx).outfit !== 'scarletwitch') {
+        orbs.forEach(function (o) { o.el.remove(); });
+        if (d) { d.suitBusy = false; d.hold = false; d.flag('power-glow', false); }
+        return;
+      }
+      var liftP = Math.min(1, elap / 420);
+      d.y = startY + (hoverY - startY) * (1 - Math.pow(1 - liftP, 3)) + Math.sin(elap * 0.01) * 6;
+      d.draw();
+      var curX = d.centerX(), curY = d.screenCenterY();
+      mandala.style.left = curX + 'px'; mandala.style.top = curY + 'px';
+
+      if (elap < 1250) {
+        var tighten = elap > 850 ? (elap - 850) / 400 : 0;
+        var radX = 76 * (1 - tighten * 0.55), radY = 44 * (1 - tighten * 0.55);
+        orbs.forEach(function (o, idx) {
+          var a = o.phase + elap * 0.011;
+          var ox = curX + Math.cos(a) * radX;
+          var oy = curY + Math.sin(a) * radY;
+          o.el.style.transform = 'translate(' + (ox - 10).toFixed(1) + 'px,' + (oy - 10).toFixed(1) + 'px) scale(' + (0.85 + Math.sin(a) * 0.25).toFixed(2) + ')';
+          if (Math.random() < 0.35) spawnTrail(ox, oy, Math.random() < 0.6 ? '#ef4444' : '#e879f9');
+        });
+        requestAnimationFrame(animSW);
+      } else {
+        if (!fired) {
+          fired = true;
+          orbs.forEach(function (o) { o.el.remove(); });
+          screenTint('radial-gradient(circle, rgba(239, 68, 68, .45), rgba(192, 38, 211, .28) 60%, transparent 88%)');
+          triggerScreenQuake();
+          shockwave(curX, curY, '#ef4444', 270);
+          setTimeout(function () { shockwave(curX, curY, '#e879f9', 190); }, 70);
+          comicPop('CHAOS MAGIC!!', curX, curY - 72, '#fda4af', '#881337');
+          fireBeam(d, 'linear-gradient(90deg, #fecdd3, #ef4444 42%, #c026d3 100%)', '#ef4444');
+          sparkBurst(curX, curY, ['#ef4444', '#f43f5e', '#e879f9', '#ffffff'], 38, 175);
+          d.suitBusy = false; d.hold = false; d.until = performance.now() + 900;
+          setTimeout(function () { if (d) d.flag('power-glow', false); }, 650);
+          d.flyTo(rnd(80, Math.max(120, W() - d.W - 80)), rnd(H() * 0.26, H() * 0.68), 310, function () {
+            d.until = performance.now() + 1000;
+          });
+        }
+      }
+    }
+    requestAnimationFrame(animSW);
+    played(1); start();
+  }
+
+  // --- 14. MR. FANTASTIC: ELASTIC STRETCH + 3-WALL RICOCHET SLINGSHOT FIST ---
+  function mrFantasticPower(d, isIntro) {
+    if (!d || !isVisibleHere() || d.elasticBusy) return;
+    d.hero = 'mrfantastic'; d.paint();
+    d.elasticBusy = true; d.flag('power-glow', true); d.flag('elastic-stretch', true);
+    var dir = (d.x > W() * 0.75) ? -1 : (d.x < W() * 0.25) ? 1 : d.face;
+    d.face = dir;
+    var cx = d.centerX(), cy = d.screenCenterY();
+    comicPop('STRETCH!!', cx, cy - 55, '#93c5fd', '#1e3a8a');
+    d.say(isIntro ? 'Fantastic stretch! 4️⃣🌀' : 'Elastic Slingshot!! 🌀💥', 2200);
+    sound('squeak');
+
+    // Create elastic rubber-band arm polyline + giant blue-white Mega-Fist!
+    var armPoly = sv('polyline', { points: '', fill: 'none', stroke: '#2563eb', 'stroke-width': '11', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    var armCore = sv('polyline', { points: '', fill: 'none', stroke: '#93c5fd', 'stroke-width': '4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    webSvg.appendChild(armPoly); webSvg.appendChild(armCore);
+    var fist = el('div', { cls: 'heroElasticFist' });
+    fx.appendChild(fist);
+
+    var fxPos = cx + dir * 24, fyPos = cy - 6;
+    var vx = dir * 920, vy = -460, bounces = 0, t0 = performance.now(), lt = t0;
+    shockwave(fxPos, fyPos, '#3b82f6', 85);
+
+    function cleanupElastic() {
+      armPoly.remove(); armCore.remove(); fist.remove();
+      if (d) { d.elasticBusy = false; d.flag('elastic-stretch', false); d.flag('power-glow', false); }
+    }
+
+    function stepElastic(now) {
+      var dt = Math.min(0.04, (now - lt) / 1000); lt = now;
+      if (!d || getCfg(d.cfgIdx).outfit !== 'mrfantastic') { cleanupElastic(); return; }
+      var ax = d.centerX() + d.face * (d.W * 0.25), ay = d.screenCenterY() + 4;
+
+      if (bounces < 3) {
+        fxPos += vx * dt; fyPos += vy * dt;
+        var hit = false;
+        if (fxPos < 24) { fxPos = 24; vx = Math.abs(vx); hit = true; }
+        else if (fxPos > W() - 24) { fxPos = W() - 24; vx = -Math.abs(vx); hit = true; }
+        if (fyPos < 24) { fyPos = 24; vy = Math.abs(vy); hit = true; }
+        else if (fyPos > H() - 24) { fyPos = H() - 24; vy = -Math.abs(vy); hit = true; }
+        if (hit) {
+          bounces++;
+          sound('chime');
+          shockwave(fxPos, fyPos, '#3b82f6', 95);
+          sparkBurst(fxPos, fyPos, ['#3b82f6', '#93c5fd', '#ffffff'], 16, 75);
+          if (bounces === 2) comicPop('BOING!!', fxPos, Math.max(60, fyPos - 35), '#bfdbfe', '#1d4ed8');
+        }
+      } else {
+        // Snap back like a rubber band into Mr. Fantastic!
+        var dx = ax - fxPos, dy = ay - fyPos, dist = Math.hypot(dx, dy);
+        if (dist < 32 || now - t0 > 3200) {
+          cleanupElastic();
+          d.hop(340); d.once('flipT');
+          shockwave(ax, ay, '#3b82f6', 90);
+          sparkBurst(ax, ay, ['#3b82f6', '#ffffff'], 14, 65);
+          sound('squeak');
+          return;
+        }
+        vx = (dx / dist) * 1150; vy = (dy / dist) * 1150;
+        fxPos += vx * dt; fyPos += vy * dt;
+      }
+
+      // Draw wavy sinusoidal elastic arm from pet to fist
+      var pts = [];
+      for (var s = 0; s <= 10; s++) {
+        var t = s / 10;
+        var wave = Math.sin(t * Math.PI * 3 + now * 0.025) * Math.sin(t * Math.PI) * 14;
+        var px = ax + (fxPos - ax) * t;
+        var py = ay + (fyPos - ay) * t + wave;
+        pts.push(px.toFixed(1) + ',' + py.toFixed(1));
+      }
+      var ptsStr = pts.join(' ');
+      armPoly.setAttribute('points', ptsStr);
+      armCore.setAttribute('points', ptsStr);
+      fist.style.transform = 'translate(' + (fxPos - 19).toFixed(1) + 'px,' + (fyPos - 19).toFixed(1) + 'px) scale(' + (1 + Math.sin(now * 0.02) * 0.14).toFixed(2) + ')';
+      requestAnimationFrame(stepElastic);
+    }
+    requestAnimationFrame(stepElastic);
+    played(1); start();
+  }
+
+  // --- 15. INVISIBLE WOMAN: PSIONIC INVISIBILITY + NESTED FORCE-FIELD DOMES & HEX SHIELDS ---
+  function invisibleWomanPower(d, isIntro) {
+    if (!d || !isVisibleHere()) return;
+    d.hero = 'invisiblewoman'; d.paint();
+    d.flag('power-glow', true);
+    d.flag('invis-phase', true);
+    var cx = d.centerX(), cy = d.screenCenterY();
+
+    d.say(isIntro ? 'Psionic Force Field! 💠🛡️' : 'INVISIBLE SHIELD BURST!! 🛡️✨', 2400);
+    comicPop('FORCE FIELD!!', cx, cy - 68, '#bae6fd', '#0369a1');
+    sound('portal');
+
+    // Spawn 2 nested expanding glowing Cyan Psionic Force-Field Domes!
+    [150, 235].forEach(function (sz, idx) {
+      setTimeout(function () {
+        var dome = el('div', { cls: 'heroForceDome' });
+        dome.style.left = d.centerX() + 'px';
+        dome.style.top = d.screenCenterY() + 'px';
+        dome.style.width = sz + 'px'; dome.style.height = sz + 'px';
+        fx.appendChild(dome);
+        setTimeout(function () { dome.remove(); }, 1550);
+      }, idx * 140);
+    });
+
+    // Launch ball upward inside an anti-gravity psionic bubble if nearby!
+    if (ball.mode === 'rest') {
+      ball.mode = 'fly'; ball.vy = rnd(620, 840); ball.vx = (ball.x >= cx ? 1 : -1) * rnd(220, 420);
+    }
+
+    // Spawn 4 orbiting Hexagonal Psionic Shield Plates!
+    var hexes = [];
+    for (var i = 0; i < 4; i++) {
+      var hSvg = sv('svg', { 'class': 'heroForceHex', width: '40', height: '40', viewBox: '0 0 40 40' }, [
+        sv('polygon', { points: '20,2 36,11 36,29 20,38 4,29 4,11', fill: 'rgba(56, 189, 248, 0.35)', stroke: '#e0f2fe', 'stroke-width': '2.6' }),
+        sv('polygon', { points: '20,8 30,14 30,26 20,32 10,26 10,14', fill: 'none', stroke: '#7dd3fc', 'stroke-width': '1.4' })
+      ]);
+      fx.appendChild(hSvg);
+      hexes.push({ el: hSvg, phase: (i / 4) * Math.PI * 2 });
+    }
+
+    var t0 = performance.now(), popped = false;
+    function animIW(now) {
+      var elap = now - t0;
+      if (!d || getCfg(d.cfgIdx).outfit !== 'invisiblewoman') {
+        hexes.forEach(function (h) { h.el.remove(); });
+        if (d) { d.flag('invis-phase', false); d.flag('power-glow', false); }
+        return;
+      }
+      var curX = d.centerX(), curY = d.screenCenterY();
+      if (elap < 1250) {
+        var expand = elap > 900 ? (elap - 900) / 350 : 0;
+        var rad = 64 + expand * 160;
+        hexes.forEach(function (h) {
+          var a = h.phase + elap * 0.008;
+          var hx = curX + Math.cos(a) * rad, hy = curY + Math.sin(a) * (rad * 0.65);
+          h.el.style.opacity = (1 - expand * 0.85).toFixed(2);
+          h.el.style.transform = 'translate(' + (hx - 20).toFixed(1) + 'px,' + (hy - 20).toFixed(1) + 'px) rotate(' + (elap * 0.3).toFixed(0) + 'deg)';
+          if (Math.random() < 0.25) spawnTrail(hx, hy, '#7dd3fc');
+        });
+        requestAnimationFrame(animIW);
+      } else if (!popped) {
+        popped = true;
+        hexes.forEach(function (h) { h.el.remove(); });
+        d.flag('invis-phase', false);
+        screenTint('radial-gradient(circle, rgba(186, 230, 253, .72), rgba(56, 189, 248, .22) 60%, transparent 88%)');
+        shockwave(curX, curY, '#38bdf8', 250);
+        sparkBurst(curX, curY, ['#38bdf8', '#7dd3fc', '#e0f2fe', '#ffffff'], 34, 165);
+        sound('chime');
+        d.hop(340); d.once('spin');
+        setTimeout(function () { if (d) d.flag('power-glow', false); }, 550);
+      }
+    }
+    requestAnimationFrame(animIW);
+    played(1); start();
+  }
+
+  // --- 16. HUMAN TORCH: FLAME ON! + SUPERSONIC FIRE SPIRAL + SUPERNOVA EXPLOSION ---
+  function humanTorchPower(d, isIntro) {
+    if (!d || !isVisibleHere()) return;
+    d.hero = 'humantorch'; d.paint();
+    d.suitBusy = true; d.follow = false; d.goal = null; d.goalY = null; d.flying = true; d.hold = true;
+    d.flag('power-glow', true);
+    var cx = d.centerX(), cy = d.screenCenterY();
+
+    d.say(isIntro ? 'FLAME ON!! 🔥🚀' : 'SUPERNOVA!! ☀️💥', 2600);
+    comicPop('FLAME ON!!', cx, cy - 58, '#fef08a', '#dc2626');
+    screenTint('radial-gradient(circle, rgba(254, 240, 138, .65), rgba(249, 115, 22, .32) 55%, transparent 85%)');
+    shockwave(cx, cy, '#f97316', 180);
+    sparkBurst(cx, cy, ['#fef08a', '#f97316', '#ef4444', '#ffffff'], 30, 130);
+    sound('powerup');
+
+    var startX = d.x, startY = d.y;
+    var apexX = Math.max(60, Math.min(W() - d.W - 60, W() / 2 - d.W / 2));
+    var apexY = Math.max(150, Math.min(H() - d.H - 110, H() * 0.48));
+    var t0 = performance.now(), novaDone = false;
+
+    function spawnFlamePuff(x, y, sz) {
+      var fp = el('div', { cls: 'heroFlameTrail' });
+      fp.style.width = sz + 'px'; fp.style.height = sz + 'px';
+      fp.style.left = (x - sz / 2).toFixed(1) + 'px'; fp.style.top = (y - sz / 2).toFixed(1) + 'px';
+      fx.appendChild(fp);
+      setTimeout(function () { fp.remove(); }, 540);
+    }
+
+    function animTorch(now) {
+      var elap = now - t0;
+      if (!d || getCfg(d.cfgIdx).outfit !== 'humantorch') {
+        if (d) { d.suitBusy = false; d.hold = false; d.tilt = 0; d.flag('power-glow', false); }
+        return;
+      }
+      if (elap < 1150) {
+        // Blazing supersonic figure-8 / loop flight across the screen!
+        var p = elap / 1150;
+        var baseX = startX + (apexX - startX) * p;
+        var baseY = startY + (apexY - startY) * Math.sin(p * Math.PI * 0.5);
+        var loopX = Math.sin(p * Math.PI * 2) * Math.min(220, W() * 0.24);
+        var loopY = Math.sin(p * Math.PI * 4) * 58;
+        var nx = Math.max(20, Math.min(W() - d.W - 20, baseX + loopX));
+        var ny = Math.max(30, Math.min(H() - d.H - 30, baseY + loopY));
+        d.face = nx >= d.x ? 1 : -1;
+        d.tilt = -18 * d.face;
+        d.x = nx; d.y = ny; d.draw();
+        spawnFlamePuff(d.centerX(), d.screenCenterY(), rnd(14, 24));
+        if (Math.random() < 0.55) sparkBurst(d.centerX(), d.screenCenterY(), ['#fef08a', '#f97316', '#ef4444'], 5, 45);
+        requestAnimationFrame(animTorch);
+      } else if (!novaDone) {
+        novaDone = true;
+        d.tilt = 0; d.draw();
+        var sx = d.centerX(), sy = d.screenCenterY();
+        // SUPERNOVA SOLAR DETONATION!
+        triggerScreenQuake();
+        screenTint('radial-gradient(circle, rgba(255, 255, 255, .95), rgba(254, 240, 138, .65) 45%, rgba(239, 68, 68, .35) 75%, transparent)');
+        var pillar = el('div', { cls: 'heroFirePillar' });
+        pillar.style.left = sx + 'px';
+        fx.appendChild(pillar);
+        setTimeout(function () { pillar.remove(); }, 650);
+
+        shockwave(sx, sy, '#ffffff', 320);
+        setTimeout(function () { shockwave(sx, sy, '#facc15', 250); }, 65);
+        setTimeout(function () { shockwave(sx, sy, '#ef4444', 180); }, 130);
+        sparkBurst(sx, sy, ['#ffffff', '#fef08a', '#f97316', '#ef4444'], 46, 215);
+        comicPop('SUPERNOVA!!', sx, Math.max(70, sy - 64), '#fef08a', '#b91c1c');
+        sound('smash');
+        setTimeout(function () { sound('thunder'); }, 70);
+
+        d.suitBusy = false; d.hold = false; d.until = performance.now() + 1100;
+        setTimeout(function () { if (d) d.flag('power-glow', false); }, 700);
+      }
+    }
+    requestAnimationFrame(animTorch);
+    played(1); start();
+  }
+
+  // --- 17. THE THING: IT'S CLOBBERIN' TIME! + TRIPLE SEISMIC BOULDER SLAM ---
+  function thingPower(d, isIntro) {
+    if (!d || !isVisibleHere() || d.suitBusy) return;
+    d.hero = 'thing'; d.paint();
+    d.suitBusy = true; d.follow = false; d.goal = null; d.goalY = null; d.flying = false; d.hold = true;
+    d.y = 0; d.vy = 0; d.vx = 0;
+    d.set('bow'); d.flag('clobber-charge', true); d.flag('power-glow', true);
+    var cx = d.centerX(), cy = d.screenCenterY();
+    d.say(isIntro ? 'IT’S CLOBBERIN’ TIME!! 🪨💥' : 'CLOBBERIN’ TIME!! 🪨🔥', 2600);
+    comicPop('CLOBBERIN’ TIME!!', cx, cy - 64, '#fdba74', '#7c2d12');
+    shockwave(cx, cy, '#ea580c', 140);
+    sound('smash');
+
+    setTimeout(function () {
+      if (!d || getCfg(d.cfgIdx).outfit !== 'thing') {
+        if (d) { d.flag('clobber-charge', false); d.flag('power-glow', false); d.suitBusy = false; }
+        return;
+      }
+      d.flag('clobber-charge', false);
+      // Meteor leap into the air!
+      var dir = (d.x > W() * 0.72) ? -1 : (d.x < W() * 0.28) ? 1 : d.face;
+      d.face = dir;
+      var leapStart = performance.now(), startX = d.x, targetX = Math.max(40, Math.min(W() - d.W - 40, d.x + dir * 130));
+      var slammed = false;
+      function animThing(now) {
+        var elap = now - leapStart;
+        if (!d || getCfg(d.cfgIdx).outfit !== 'thing') {
+          if (d) { d.suitBusy = false; d.hold = false; d.flag('air-dive', false); d.flag('smashing', false); d.flag('power-glow', false); }
+          return;
+        }
+        if (elap < 460) {
+          var p = elap / 460;
+          d.x = startX + (targetX - startX) * p;
+          d.y = Math.sin(p * Math.PI) * 195;
+          if (p > 0.5) d.flag('air-dive', true);
+          d.draw();
+          if (Math.random() < 0.45) spawnTrail(d.centerX(), d.screenCenterY(), '#fb923c');
+          requestAnimationFrame(animThing);
+        } else if (!slammed) {
+          slammed = true;
+          d.x = targetX; d.y = 0;
+          d.flag('air-dive', false); d.flag('smashing', true);
+          setTimeout(function () { if (d) d.flag('smashing', false); }, 420);
+          d.draw();
+
+          var hx = d.centerX(), hy = H() - 14;
+          triggerScreenQuake();
+          screenTint('radial-gradient(circle at 50% 88%, rgba(234, 88, 12, .52), rgba(251, 146, 60, .18) 55%, transparent 82%)');
+          spawnGroundCrater(hx, '#fb923c');
+          shockwave(hx, hy, '#ea580c', 300);
+          setTimeout(function () { shockwave(hx, hy, '#fdba74', 215); }, 75);
+          setTimeout(function () { shockwave(hx, hy, '#3b82f6', 145); }, 150);
+          sparkBurst(hx, hy - 12, ['#ea580c', '#fb923c', '#fde047', '#ffffff'], 34, 180);
+          sound('smash');
+          setTimeout(function () { sound('thunder'); }, 70);
+
+          if (ball.mode === 'rest') {
+            ball.mode = 'fly'; ball.vy = rnd(660, 920); ball.vx = (ball.x >= hx ? 1 : -1) * rnd(260, 480);
+          }
+
+          // Flying rocky boulder avalanche!
+          var cols = ['#ea580c', '#c2410c', '#9a3412', '#fb923c', '#78350f', '#57534e'];
+          for (var i = 0; i < 30; i++) {
+            var rk = el('div', { cls: 'heroDebris' });
+            var sz = rnd(9, 21);
+            rk.style.width = sz.toFixed(0) + 'px'; rk.style.height = (sz * rnd(0.75, 1.15)).toFixed(0) + 'px';
+            rk.style.left = (hx + rnd(-28, 28)).toFixed(0) + 'px'; rk.style.top = (hy - 8) + 'px';
+            rk.style.background = pick(cols);
+            rk.style.setProperty('--dx', rnd(-260, 260).toFixed(0) + 'px');
+            rk.style.setProperty('--dy', rnd(-295, -50).toFixed(0) + 'px');
+            rk.style.setProperty('--rot', rnd(-540, 540).toFixed(0) + 'deg');
+            fx.appendChild(rk);
+            setTimeout(function (node) { return function () { node.remove(); }; }(rk), 1050);
+          }
+
+          d.suitBusy = false; d.hold = false; d.until = performance.now() + 1000;
+          setTimeout(function () { if (d) d.flag('power-glow', false); }, 650);
+        }
+      }
+      requestAnimationFrame(animThing);
+    }, 340);
+    played(1); start();
+  }
+
+  // --- 4️⃣ FANTASTIC FOUR SQUAD FORMATION! ---
+  function fantasticFourAssemble() {
+    if (!dog || !isVisibleHere() || assembleBusy) return;
+    assembleBusy = true;
+    setMenuOpen(false);
+
+    // Ensure at least 4 pets (1 main + 3 friends) for the Fantastic Four!
+    ensureFriendsArray();
+    if (P.friendCount < 3) {
+      P.friendCount = 3;
+      P.friend = true;
+      ensureFriendsArray();
+      save();
+      syncFriendDogs();
+    }
+
+    dog.say('FANTASTIC FOUR... FLAME ON!! 4️⃣🔥', 3000);
+    comicPop('FANTASTIC FOUR!!', W() / 2, H() * 0.26, '#93c5fd', '#1d4ed8');
+    sound('powerup');
+
+    var n = dogs.length;
+    var spacing = Math.min(118, Math.max(76, (W() - 160) / Math.max(1, n)));
+    var startX = W() / 2 - ((n - 1) * spacing) / 2;
+
+    dogs.forEach(function (dd, idx) {
+      dd.suitBusy = true; dd.follow = false; dd.petting = false; dd.flying = false; dd.y = 0; dd.tilt = 0;
+      dd.hero = ''; dd.scaleMult = 1; dd.targetScale = 1; dd.size(getCfg(dd.cfgIdx).size || P.size);
+      var targetX = Math.max(20, Math.min(W() - dd.W - 20, startX + idx * spacing - dd.W / 2));
+      dd.goTo(targetX, 340, function () {
+        dd.face = (idx < n / 2) ? 1 : -1;
+        dd.set('bow');
+      }, 'run zoom');
+      if (idx > 0) dd.say('4️⃣ Ready!', 1400);
+    });
+    start();
+
+    setTimeout(function () {
+      var midX = W() / 2, midY = H() * 0.34;
+      // Giant glowing blue-white "4" Sky-Flare!
+      var flare = sv('svg', { 'class': 'heroFF4Flare', width: '160', height: '160', viewBox: '0 0 160 160' }, [
+        sv('circle', { cx: '80', cy: '80', r: '66', fill: 'rgba(37, 99, 235, 0.28)', stroke: '#93c5fd', 'stroke-width': '5' }),
+        sv('circle', { cx: '80', cy: '80', r: '54', fill: 'none', stroke: '#ffffff', 'stroke-width': '2.5', 'stroke-dasharray': '10 6' }),
+        sv('text', { x: '80', y: '108', 'text-anchor': 'middle', 'font-size': '84', 'font-weight': '900', 'font-family': 'Segoe UI, sans-serif', fill: '#ffffff', stroke: '#1d4ed8', 'stroke-width': '3', text: '4' })
+      ]);
+      flare.style.left = midX + 'px'; flare.style.top = midY + 'px';
+      fx.appendChild(flare);
+      setTimeout(function () { flare.remove(); }, 1850);
+
+      screenTint('radial-gradient(circle, rgba(147, 197, 253, .82), rgba(37, 99, 235, .28) 60%, transparent 90%)');
+      triggerScreenQuake();
+      sound('thunder');
+
+      dogs.forEach(function (dd, idx) {
+        var heroId = FF4_KEYS[idx % FF4_KEYS.length];
+        var cfg = getCfg(dd.cfgIdx);
+        cfg.outfit = heroId;
+        dd.suitBusy = false;
+        dressPet(dd, true);
+        shockwave(dd.centerX(), H() - 20, '#3b82f6', 165);
+        sparkBurst(dd.centerX(), H() - 26, ['#3b82f6', '#93c5fd', '#f97316', '#ffffff'], 22, 130);
+        setTimeout(function () {
+          triggerSuperSuitUp(dd, heroId);
+        }, idx * 220);
+      });
+      save();
+      updateHeroBadge();
+      if (!menu.hidden) renderMenu();
+      played(4);
+      setTimeout(function () { assembleBusy = false; }, 1600);
+    }, 1250);
+  }
+
   // --- VILLAIN 1: DOCTOR DOOM — EMERALD ARCANE LIGHTNING + PLASMA BEAM ---
   function doomPower(d, isIntro) {
     if (!d || !isVisibleHere()) return;
@@ -2624,6 +3259,11 @@
     else if (outfitId === 'panther') pantherPower(d, true);
     else if (outfitId === 'greenlantern') greenLanternPower(d, true);
     else if (outfitId === 'shangchi') shangChiPower(d, true);
+    else if (outfitId === 'scarletwitch') scarletWitchPower(d, true);
+    else if (outfitId === 'mrfantastic') mrFantasticPower(d, true);
+    else if (outfitId === 'invisiblewoman') invisibleWomanPower(d, true);
+    else if (outfitId === 'humantorch') humanTorchPower(d, true);
+    else if (outfitId === 'thing') thingPower(d, true);
     else if (outfitId === 'doom') doomPower(d, true);
     else if (outfitId === 'ultron') ultronPower(d, true);
     else if (outfitId === 'thanos') thanosPower(d, true);
@@ -2646,6 +3286,11 @@
     else if (out === 'panther') pantherPower(target, false);
     else if (out === 'greenlantern') greenLanternPower(target, false);
     else if (out === 'shangchi') shangChiPower(target, false);
+    else if (out === 'scarletwitch') scarletWitchPower(target, false);
+    else if (out === 'mrfantastic') mrFantasticPower(target, false);
+    else if (out === 'invisiblewoman') invisibleWomanPower(target, false);
+    else if (out === 'humantorch') humanTorchPower(target, false);
+    else if (out === 'thing') thingPower(target, false);
     else if (out === 'doom') doomPower(target, false);
     else if (out === 'ultron') ultronPower(target, false);
     else if (out === 'thanos') thanosPower(target, false);
@@ -2657,7 +3302,7 @@
   function avengersAssemble() {
     if (!dog || !isVisibleHere() || assembleBusy) return;
     assembleBusy = true;
-    menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
+    setMenuOpen(false);
 
     // If no friends are currently active, automatically call 3 Avengers friends to join!
     ensureFriendsArray();
@@ -2757,10 +3402,10 @@
   }
 
   // ---------- Ball & Treats ----------
-  var ball = { x: 68, y: 0, vx: 0, vy: 0, mode: 'rest', fetchToken: 0, fetchTimer: 0, fetcher: null };
+  var ball = { x: 68, y: 0, vx: 0, vy: 0, rot: 0, mode: 'rest', fetchToken: 0, fetchTimer: 0, fetcher: null };
   var items = [];
   function floorY() { return window.innerHeight - 6; }
-  function placeToy() { toy.style.transform = 'translate(' + (ball.x - 10).toFixed(1) + 'px,' + (floorY() - 20 - ball.y).toFixed(1) + 'px)'; }
+  function placeToy() { toy.style.transform = 'translate(' + (ball.x - 10).toFixed(1) + 'px,' + (floorY() - 20 - ball.y).toFixed(1) + 'px) rotate(' + (ball.rot || 0).toFixed(1) + 'deg)'; }
 
   function abandonBall(msg) {
     clearTimeout(ball.fetchTimer); ball.fetchTimer = 0; ball.fetchToken++;
@@ -2817,7 +3462,7 @@
   }
   function stopFocus() { P.focusMode = ''; P.focusEnd = 0; save(); dressUpAll(false); updateFocusBadge(); }
   function updateFocusBadge() {
-    if (!P.focusMode || !P.focusEnd) { focusBadge.classList.remove('show'); return; }
+    if (!isVisibleHere() || !P.focusMode || !P.focusEnd) { focusBadge.classList.remove('show'); return; }
     var rem = Math.max(0, P.focusEnd - Date.now());
     if (rem <= 0) {
       var wasFocus = P.focusMode === 'focus';
@@ -2954,12 +3599,54 @@
     if (P.focusMode) updateFocusBadge();
 
     if (ball.mode === 'fly') {
-      ball.vy -= 1800 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-      if (ball.y <= 0) { ball.y = 0; ball.vy = -ball.vy * .45; ball.vx *= .8; if (Math.abs(ball.vy) < 60) ball.vy = 0; }
-      if (ball.x < 10) { ball.x = 10; ball.vx = -ball.vx * .6; }
-      if (ball.x > w - 10) { ball.x = w - 10; ball.vx = -ball.vx * .6; }
-      if (ball.y === 0) ball.vx *= Math.pow(.35, dt);
-      if (ball.y === 0 && Math.abs(ball.vx) < 15) { ball.mode = 'rest'; ball.vx = 0; }
+      var maxBallY = Math.max(20, floorY() - 22);
+      ball.vy -= 1950 * dt;
+      ball.vx *= Math.pow(0.96, dt); // subtle air drag
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.rot = (ball.rot || 0) + (ball.vx * dt) * 5.73; // realistic spin/roll angle for R=10px
+
+      // Ceiling bounce
+      if (ball.y > maxBallY) {
+        ball.y = maxBallY;
+        ball.vy = -Math.abs(ball.vy) * 0.70;
+        ball.vx *= 0.92;
+      }
+      // Left & right wall bounces
+      if (ball.x < 10) {
+        ball.x = 10;
+        var bWallL = Math.abs(ball.vx);
+        ball.vx = bWallL * 0.78;
+        if (bWallL > 220) { spawnTrail(8, floorY() - 10 - ball.y, '#cbd5e1'); sound('crunch'); }
+      } else if (ball.x > w - 10) {
+        ball.x = w - 10;
+        var bWallR = Math.abs(ball.vx);
+        ball.vx = -bWallR * 0.78;
+        if (bWallR > 220) { spawnTrail(w - 8, floorY() - 10 - ball.y, '#cbd5e1'); sound('crunch'); }
+      }
+      // Floor bounce & realistic rolling friction
+      if (ball.y <= 0) {
+        ball.y = 0;
+        var bImp = Math.abs(ball.vy);
+        if (bImp > 95) {
+          ball.vy = bImp * 0.72; // lively tennis-ball bounce!
+          ball.vx *= 0.90;
+          if (bImp > 240) spawnTrail(ball.x, floorY() - 2, '#cbd5e1');
+          if (bImp > 380) sound('crunch');
+        } else {
+          ball.vy = 0;
+          ball.vx *= Math.pow(0.45, dt);
+          var rollFric = 135 * dt;
+          if (Math.abs(ball.vx) <= rollFric) ball.vx = 0;
+          else ball.vx -= Math.sign(ball.vx) * rollFric;
+        }
+      }
+      // Only come to rest when BOTH vertical bouncing AND horizontal rolling have finished!
+      if (ball.y === 0 && ball.vy === 0 && Math.abs(ball.vx) < 8) {
+        ball.mode = 'rest';
+        ball.vx = 0;
+        ball.vy = 0;
+      }
       placeToy();
     }
 
@@ -3005,29 +3692,95 @@
       return;
     }
 
-    // Gravity / toss inertia + Hulk meteor dive
-    if (!d.dangling && !d.flying && (d.vy || d.vx || d.y > 0)) {
+    // Gravity / toss inertia + Hulk meteor dive (real bounce, wall/ceiling collision & ground skid friction!)
+    if (!d.dangling && !d.flying && (d.thrown || d.vy || d.vx || d.y > 0)) {
       if (d.pendingSmash && !d.smashDiving && d.vy < 40 && d.y > 80) {
         d.smashDiving = true; d.vy = -1480; d.vx *= 0.35; d.flag('air-dive', true);
         shockwave(d.centerX(), d.screenCenterY(), '#4ade80', 95);
       }
-      d.vy -= (d.smashDiving ? 1900 : 1250) * dt;
-      d.y += d.vy * dt; d.x += d.vx * dt;
+      var gAcc = d.smashDiving ? 2000 : (d.thrown ? 1850 : 1450);
+      if (d.y > 0 || d.vy !== 0) {
+        d.vy -= gAcc * dt;
+        d.vx *= Math.pow(0.95, dt); // subtle air drag
+      }
+      d.y += d.vy * dt;
+      d.x += d.vx * dt;
+
       if (d.pendingSmash && now - (d.trailT || 0) > 35) {
         d.trailT = now;
         spawnTrail(d.centerX(), d.screenCenterY(), d.smashDiving ? '#bef264' : '#22c55e');
       }
-      if (d.x < 0) { d.x = 0; d.vx = -d.vx * .5; }
-      if (d.x > w - d.W) { d.x = w - d.W; d.vx = -d.vx * .5; }
+
+      // Airborne trajectory tilt while thrown
+      if (d.thrown && d.y > 6) {
+        var targetTilt = Math.max(-34, Math.min(34, -d.vy * 0.022 * d.face + d.vx * 0.014));
+        d.tilt += (targetTilt - d.tilt) * Math.min(1, dt * 14);
+      }
+
+      // Ceiling bounce
+      var maxPetY = Math.max(40, H() - d.H - 8);
+      if (d.y > maxPetY) {
+        d.y = maxPetY;
+        var ceilImp = Math.abs(d.vy);
+        d.vy = -ceilImp * 0.52;
+        d.vx *= 0.88;
+        if (ceilImp > 240) { spawnTrail(d.centerX(), 8, '#cbd5e1'); sound('squeak'); }
+      }
+
+      // Left & right wall bounces
+      if (d.x < 0) {
+        d.x = 0;
+        var wImpL = Math.abs(d.vx);
+        d.vx = wImpL * 0.62;
+        d.vy *= 0.92;
+        if (wImpL > 90) d.face = 1;
+        if (wImpL > 220) { spawnTrail(8, d.screenCenterY(), '#cbd5e1'); sound('squeak'); }
+      } else if (d.x > w - d.W) {
+        d.x = w - d.W;
+        var wImpR = Math.abs(d.vx);
+        d.vx = -wImpR * 0.62;
+        d.vy *= 0.92;
+        if (wImpR > 90) d.face = -1;
+        if (wImpR > 220) { spawnTrail(w - 8, d.screenCenterY(), '#cbd5e1'); sound('squeak'); }
+      }
+
+      // Floor collision: lively decreasing bounces + horizontal skidding friction!
       if (d.y <= 0) {
         d.y = 0;
         if (d.pendingSmash) {
           var fu = !!d.isFollowUpSmash;
-          d.pendingSmash = false; d.smashDiving = false; d.isFollowUpSmash = false; d.vy = 0; d.vx = 0;
+          d.pendingSmash = false; d.smashDiving = false; d.isFollowUpSmash = false; d.thrown = false; d.vy = 0; d.vx = 0;
           hulkSmashImpact(d, fu);
-        } else if (Math.abs(d.vy) > 190) {
-          d.vy = -d.vy * .36; d.vx *= .65;
-        } else { d.vy = 0; d.vx = 0; }
+        } else {
+          var fImp = Math.abs(d.vy);
+          if (fImp > 135) {
+            // Elastic bounce proportional to drop height / impact speed!
+            d.vy = fImp * 0.54;
+            d.vx *= 0.78;
+            d.flag('land-squash', true);
+            setTimeout(function () { d.flag('land-squash', false); }, 140);
+            if (fImp > 260) spawnTrail(d.centerX(), H() - 6, '#cbd5e1');
+            if (fImp > 560) { sound('squeak'); if (d.thrown && !d.oofed) { d.oofed = true; d.say(pick(['Boing!', 'Whoa!', 'Oof!']), 1100); } }
+          } else {
+            d.vy = 0;
+            // Kinetic sliding friction along the floor (never stops dead!)
+            d.vx *= Math.pow(0.22, dt);
+            var skidDecel = 560 * dt;
+            if (Math.abs(d.vx) <= skidDecel) d.vx = 0;
+            else d.vx -= Math.sign(d.vx) * skidDecel;
+            if (Math.abs(d.vx) > 35) {
+              d.tilt = -Math.sign(d.vx) * 10 * d.face;
+              if (now - (d.trailT || 0) > 65) { d.trailT = now; spawnTrail(d.centerX(), H() - 5, '#cbd5e1'); }
+            }
+          }
+          if (d.y === 0 && d.vy === 0 && Math.abs(d.vx) < 10) {
+            d.vx = 0; d.vy = 0;
+            if (d.thrown) {
+              d.thrown = false; d.oofed = false; d.tilt = 0;
+              d.set('sit'); d.until = now + 750;
+            }
+          }
+        }
       }
     }
 
@@ -3039,7 +3792,7 @@
 
     if (d.flying && now - (d.trailT || 0) > 70) {
       d.trailT = now;
-      var tCol = d.hero === 'ultron' ? '#ef4444' : (d.hero === 'doom' || d.hero === 'greenlantern') ? '#22c55e' : (d.hero === 'strange' || d.hero === 'shangchi') ? '#f97316' : d.hero === 'galactus' ? '#c026d3' : (Math.random() < 0.65 ? '#38bdf8' : '#fde047');
+      var tCol = (d.hero === 'ultron' || d.hero === 'scarletwitch') ? '#ef4444' : (d.hero === 'doom' || d.hero === 'greenlantern') ? '#22c55e' : (d.hero === 'strange' || d.hero === 'shangchi' || d.hero === 'humantorch') ? '#f97316' : d.hero === 'galactus' ? '#c026d3' : (Math.random() < 0.65 ? '#38bdf8' : '#fde047');
       spawnTrail(d.centerX() - d.face * 10, d.screenCenterY() + d.H * 0.42, tCol);
     }
     if ((d.hero === 'hulk' || d.antMode === 'giant' || d.hero === 'thanos') && d.y === 0 && (d.cls === 'run' || d.cls === 'walk') && now - (d.trailT || 0) > 240) {
@@ -3096,12 +3849,12 @@
         if (Math.abs(dd) > 1) { d.face = dd >= 0 ? 1 : -1; d.x += d.face * Math.min(Math.abs(dd), d.speed * dt); }
         if (Math.abs(g - d.x) <= 1.5 && d.y === 0) { d.goal = null; var cb = d.onArrive; d.onArrive = null; d.hold = false; d.until = 0; if (cb) cb(); }
       }
-    } else {
+    } else if (!d.thrown) {
       d.tilt *= 0.88;
     }
 
     if (!d.offOk) d.x = Math.max(0, Math.min(w - d.W, d.x));
-    if (!d.follow && !d.petting && !d.tugging && !d.dangling && !d.hold && !d.suitBusy && d.goal === null && now >= d.until && (d.y === 0 || d.flying)) brain(d);
+    if (!d.follow && !d.petting && !d.tugging && !d.dangling && !d.thrown && !d.hold && !d.suitBusy && d.goal === null && !d.vx && !d.vy && now >= d.until && (d.y === 0 || d.flying)) brain(d);
     d.draw();
   }
   function start() { if (!raf && isVisibleHere() && !reduced && !document.hidden) { last = 0; raf = requestAnimationFrame(step); } }
@@ -3188,14 +3941,19 @@
       if (!d.pressing) return; d.pressing = false; ev.stopPropagation();
       if (dragMode === 'pickup') {
         dragMode = ''; d.dangling = false;
-        var a = dragHist[0], b = dragHist[dragHist.length - 1], dtt = Math.max(16, b[0] - a[0]) / 1000;
-        if (d.hero && SUPER_OUTFITS[d.hero] && SUPER_OUTFITS[d.hero].fly && !isCalmHere()) {
-          d.flying = true; d.set('look');
-        } else {
-          d.vx = Math.max(-750, Math.min(750, (b[1] - a[1]) / dtt * 0.55));
-          d.vy = Math.max(-300, Math.min(650, -(b[2] - a[2]) / dtt * 0.55));
-          d.set('look');
+        var nowRel = performance.now();
+        dragHist.push([nowRel, ev.clientX, ev.clientY]);
+        var recentP = dragHist.filter(function (pt) { return nowRel - pt[0] <= 130; });
+        var tvx = 0, tvy = 0;
+        if (recentP.length >= 2) {
+          var a = recentP[0], b = recentP[recentP.length - 1], dtt = Math.max(14, b[0] - a[0]) / 1000;
+          tvx = Math.max(-1800, Math.min(1800, (b[1] - a[1]) / dtt * 0.85));
+          tvy = Math.max(-1600, Math.min(1600, -(b[2] - a[2]) / dtt * 0.85));
         }
+        d.flying = false; d.goal = null; d.goalY = null; d.hold = false; d.follow = false;
+        d.vx = tvx; d.vy = tvy; d.thrown = true; d.oofed = false;
+        if (Math.abs(tvx) > 40) d.face = tvx > 0 ? 1 : -1;
+        d.set('look');
         d.love(1); played(1); start(); return;
       }
       if (dragMode === 'tug') {
@@ -3281,9 +4039,20 @@
   });
   toy.addEventListener('pointerup', function (ev) {
     if (!tdown) return; tdown = false; ev.stopPropagation();
-    var a = tLast[0], b = tLast[tLast.length - 1], dtt = Math.max(16, b[0] - a[0]) / 1000;
-    ball.vx = Math.max(-1600, Math.min(1600, (b[1] - a[1]) / dtt)); ball.vy = Math.max(-200, Math.min(1500, -(b[2] - a[2]) / dtt));
-    if (Math.abs(ball.vx) < 40 && ball.vy < 60) { ball.vx = rnd(-500, 500); ball.vy = 500; }
+    var nowUp = performance.now();
+    tLast.push([nowUp, ev.clientX, ev.clientY]);
+    var recentB = tLast.filter(function (pt) { return nowUp - pt[0] <= 130; });
+    if (recentB.length >= 2) {
+      var a = recentB[0], b = recentB[recentB.length - 1], dtt = Math.max(14, b[0] - a[0]) / 1000;
+      ball.vx = Math.max(-2000, Math.min(2000, (b[1] - a[1]) / dtt));
+      ball.vy = Math.max(-1800, Math.min(1800, -(b[2] - a[2]) / dtt));
+    } else {
+      ball.vx = 0; ball.vy = 0;
+    }
+    // Only pop the ball automatically if tapped while resting on the ground; if held high, let pure gravity drop & bounce it!
+    if (ball.y <= 14 && Math.abs(ball.vx) < 55 && Math.abs(ball.vy) < 55) {
+      ball.vx = rnd(-460, 460); ball.vy = 580;
+    }
     ball.mode = 'fly'; var home = ev.clientX;
     var fd = activeDog();
     if (!fd || P.focusMode === 'focus') return;
@@ -3449,13 +4218,14 @@
     ironman: 'Iron Man Mk 42', hulk: 'Hulk', thor: 'Thor', cap: 'Captain America', spidey: 'Spider-Man',
     antman: 'Ant-Man', moonknight: 'Moon Knight', wolverine: 'Wolverine', strange: 'Doctor Strange', panther: 'Black Panther',
     greenlantern: 'Green Lantern', shangchi: 'Shang-Chi (10 Rings)',
+    scarletwitch: 'Scarlet Witch', mrfantastic: 'Mr. Fantastic', invisiblewoman: 'Invisible Woman', humantorch: 'Human Torch', thing: 'The Thing',
     doom: 'Doctor Doom', ultron: 'Ultron', thanos: 'Thanos', galactus: 'Galactus',
     lantern: 'Lantern', ketupat: 'Ketupat', lamp: 'Pelita', flag: 'Jalur Gemilang', cup: 'Teh tarik', kopi: 'Kopi', bone: 'Bone', trophy: 'Trophy', ball: 'Ball'
   };
   function photo() {
     var td = activeDog();
     if (!td || !isVisibleHere()) return;
-    menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
+    setMenuOpen(false);
     td.goal = null; td.goalY = null; td.follow = false; td.petting = false; td.act('photo', 2400); td.say('Cheese! 📸', 1500); start();
     setTimeout(function () {
       var src = td.svg, clone = src.cloneNode(true), a = src.querySelectorAll('*'), b = clone.querySelectorAll('*');
@@ -3576,7 +4346,8 @@
       el('div', { cls: 'pt' }, [el('span', { text: '🐾 Squad & Friends (click to control)' }), stepper]),
       el('div', { cls: 'btns' }, squadPills),
       el('div', { cls: 'btns', style: { marginTop: '7px' } }, [
-        el('button', { type: 'button', 'data-a': 'assemble', cls: 'assemble', text: '⚡ AVENGERS ASSEMBLE!' })
+        el('button', { type: 'button', 'data-a': 'assemble', cls: 'assemble', text: '⚡ AVENGERS ASSEMBLE!' }),
+        el('button', { type: 'button', 'data-a': 'ff4assemble', cls: 'ff4', text: '4️⃣ FANTASTIC FOUR!' })
       ]),
       el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Select any pet above (or click them on screen) to customize & control them! Press ', el('kbd', { text: 'A' }), ' to Assemble.'])
     ]));
@@ -3673,23 +4444,58 @@
     var vis = isVisibleHere();
     layer.className = vis ? '' : 'off';
     fx.className = vis ? '' : 'off';
+    webSvg.setAttribute('class', 'heroWebSvg' + (vis ? '' : ' off'));
     toy.className = 'pupToy' + (vis ? '' : ' off') + (ball.mode === 'carried' ? ' carried' : '');
     kennel.setAttribute('class', 'pupKennel' + (vis && P.kennel ? '' : ' off'));
     kennelNameEl.textContent = (P.name || spMetaOf(P.species).label).toUpperCase().slice(0, 10);
     btn.className = 'pupToggle' + (vis ? '' : ' off');
+    if (!vis) {
+      if (laserOn) laser(false);
+      if (gk) { gk.remove(); gk = null; }
+      var ph = shadow.getElementById('pupPhoto'); if (ph) ph.remove();
+    }
     syncFriendDogs();
     dressUpAll(false);
     sky(); placeToy(); updateFocusBadge(); updateHeroBadge();
     if (vis) { if (reduced && dog) { dogs.forEach(function (dd) { dd.set('sit'); dd.draw(); }); } else start(); }
   }
 
+  var pawClickT = 0;
+  function toggleHideAll() {
+    clearTimeout(pawClickT); pawClickT = 0;
+    setMenuOpen(false);
+    if (isVisibleHere()) {
+      P.on = false;
+    } else {
+      P.on = true;
+      if (P.sitePrefs && P.sitePrefs[HOSTNAME] && P.sitePrefs[HOSTNAME].mute) {
+        P.sitePrefs[HOSTNAME].mute = false;
+      }
+    }
+    save();
+    applyAll();
+  }
+
   btn.addEventListener('click', function (ev) {
     ev.stopPropagation();
-    menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true'); renderMenu();
+    if (ev.detail >= 2) {
+      // Cancel pending single-click open; dblclick handler performs toggleHideAll() cleanly once
+      clearTimeout(pawClickT); pawClickT = 0;
+      return;
+    }
+    if (!menu.hidden) {
+      setMenuOpen(false);
+      return;
+    }
+    clearTimeout(pawClickT);
+    pawClickT = setTimeout(function () {
+      pawClickT = 0;
+      setMenuOpen(true);
+    }, 230);
   });
   focusBadge.addEventListener('click', function (ev) {
     ev.stopPropagation();
-    menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true'); renderMenu();
+    setMenuOpen(menu.hidden);
   });
   heroBadge.addEventListener('click', function (ev) {
     ev.stopPropagation();
@@ -3708,13 +4514,14 @@
     var hBtn = ev.target.closest && ev.target.closest('[data-hero]');
     if (hBtn) {
       var heroId = hBtn.getAttribute('data-hero');
-      menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      setMenuOpen(false);
       selectOutfitForActive(heroId);
       return;
     }
     var a = ev.target.closest && ev.target.closest('[data-a]'); if (!a) return;
     var act = a.getAttribute('data-a');
     if (act === 'assemble') { avengersAssemble(); return; }
+    else if (act === 'ff4assemble') { fantasticFourAssemble(); return; }
     else if (act === 'friendPlus') {
       ensureFriendsArray();
       if (P.friendCount < 5) { P.friendCount++; P.friend = true; ensureFriendsArray(); save(); applyAll(); selectPet(P.friendCount); }
@@ -3725,13 +4532,13 @@
     else if (act === 'treat') giveTreat(activeDog());
     else if (act === 'laser') laser(!laserOn);
     else if (act === 'party') { fireworks(4); dogs.forEach(function (dd) { confetti(dd.centerX(), H() - 60, 28); dd.hop(450); dd.once('spin'); dd.say('Party! 🎉'); }); }
-    else if (act === 'snack') { menu.hidden = true; snack(); return; }
-    else if (act === 'heroPower') { menu.hidden = true; triggerSuperPower(activeDog()); return; }
+    else if (act === 'snack') { setMenuOpen(false); snack(); return; }
+    else if (act === 'heroPower') { setMenuOpen(false); triggerSuperPower(activeDog()); return; }
     else if (act === 'heroOff') { selectOutfitForActive('auto'); }
-    else if (act === 'focus25') { menu.hidden = true; startFocus('focus'); return; }
-    else if (act === 'break5') { menu.hidden = true; startFocus('break'); return; }
+    else if (act === 'focus25') { setMenuOpen(false); startFocus('focus'); return; }
+    else if (act === 'break5') { setMenuOpen(false); startFocus('break'); return; }
     else if (act === 'focusStop') { stopFocus(); }
-    else if (act === 'hydrateNow') { menu.hidden = true; hydrateNudge(); return; }
+    else if (act === 'hydrateNow') { setMenuOpen(false); hydrateNudge(); return; }
     else if (act === 'onoff') { P.on = !P.on; save(); applyAll(); }
     else if (act === 'photo') { photo(); return; }
     renderMenu();
@@ -3766,7 +4573,7 @@
     if (id === 'pupBreed') { cfg.breed = t.value; save(); if (ad) dressPet(ad, false); renderMenu(); return; }
     if (id === 'pupOutfit') {
       var val = t.value;
-      if (isSuper(val)) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+      if (isSuper(val)) { setMenuOpen(false); }
       selectOutfitForActive(val); renderMenu(); return;
     }
     if (id === 'pupCalm') P.calm = t.checked;
@@ -3783,13 +4590,37 @@
     save(); applyAll(); renderMenu();
   });
 
-  document.addEventListener('click', function (ev) {
-    var path = ev.composedPath ? ev.composedPath() : [];
-    if (!menu.hidden && path.indexOf(menu) < 0 && path.indexOf(btn) < 0 && path.indexOf(focusBadge) < 0 && path.indexOf(heroBadge) < 0) {
-      menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
-    }
+  btn.addEventListener('dblclick', function (ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    toggleHideAll();
   });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !menu.hidden) { menu.hidden = true; btn.focus(); } });
+
+  // Transparent full-screen backdrop closes the menu immediately on press anywhere (Chrome & Electron desktop!)
+  backdrop.addEventListener('pointerdown', function (ev) {
+    ev.stopPropagation();
+    setMenuOpen(false);
+  });
+  backdrop.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    setMenuOpen(false);
+  });
+
+  function closeMenuIfOutside(ev) {
+    if (menu.hidden) return;
+    var path = ev.composedPath ? ev.composedPath() : [];
+    if (path.indexOf(menu) < 0 && path.indexOf(btn) < 0 && path.indexOf(focusBadge) < 0 && path.indexOf(heroBadge) < 0) {
+      setMenuOpen(false);
+    }
+  }
+  window.addEventListener('pointerdown', closeMenuIfOutside, true);
+  window.addEventListener('mousedown', closeMenuIfOutside, true);
+  window.addEventListener('touchstart', closeMenuIfOutside, true);
+  window.addEventListener('click', closeMenuIfOutside, true);
+  window.addEventListener('blur', function () {
+    if (!menu.hidden) setMenuOpen(false);
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !menu.hidden) { setMenuOpen(false); btn.focus(); } });
 
   // ---------- boot ----------
   function boot() {
@@ -3842,7 +4673,7 @@
     window.puppyCompanion = {
       treat: giveTreat, party: function () { fireworks(4); }, snack: snack, cat: catBy, gecko: gecko,
       butterfly: butterfly, bird: birdBy, photo: photo, focus: startFocus, hydrate: hydrateNudge,
-      hero: selectOutfitForActive, power: triggerSuperPower, assemble: avengersAssemble,
+      hero: selectOutfitForActive, power: triggerSuperPower, assemble: avengersAssemble, fantasticFour: fantasticFourAssemble,
       select: selectPet, P: P, events: events, dog: dog, dogs: dogs
     };
   }

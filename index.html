@@ -18,9 +18,10 @@
   <script src="./content.js"></script>
   <script>
     (function () {
-      const INTERACTIVE = '.pup, .pupToy, .pupToggle, .pupFocusBadge, .pupMenu, .pupPhoto, .pupGecko';
+      const INTERACTIVE = '.pup, .pupToy, .pupToggle, .pupFocusBadge, .pupMenu, .pupBackdrop, .pupPhoto, .pupGecko';
       let ignoring = true;
       let pointerDown = false;
+      let lastOpen = false;
 
       function setIgnore(val) {
         if (ignoring === val) return;
@@ -28,7 +29,18 @@
         if (window.desktopApi) window.desktopApi.setIgnoreMouse(val);
       }
 
+      function isMenuOrModalOpen() {
+        const host = document.getElementById('puppy-companion-host');
+        const sr = host && host.shadowRoot;
+        if (!sr) return false;
+        const m = sr.getElementById('pupMenu');
+        if (m && !m.hidden) return true;
+        if (sr.getElementById('pupPhoto')) return true;
+        return false;
+      }
+
       function isInteractiveEvent(e) {
+        if (isMenuOrModalOpen()) return true;
         const path = e.composedPath ? e.composedPath() : [];
         for (let i = 0; i < path.length; i++) {
           const el = path[i];
@@ -46,15 +58,28 @@
 
       window.addEventListener('pointerup', () => {
         pointerDown = false;
+        setTimeout(() => {
+          if (!pointerDown && !isMenuOrModalOpen()) setIgnore(true);
+        }, 30);
       }, true);
 
       window.addEventListener('pointermove', (e) => {
-        if (pointerDown) {
+        if (pointerDown || isMenuOrModalOpen()) {
           setIgnore(false);
           return;
         }
         setIgnore(!isInteractiveEvent(e));
       }, { passive: true });
+
+      setInterval(() => {
+        const open = isMenuOrModalOpen();
+        if (open) {
+          setIgnore(false);
+        } else if (lastOpen && !pointerDown) {
+          setIgnore(true);
+        }
+        lastOpen = open;
+      }, 80);
     })();
   </script>
 </body>

@@ -1396,7 +1396,7 @@
   // ---------- state ----------
   var P = {
     on: true, name: '', species: 'dog', breed: 'corgi', outfit: 'auto', size: 100, calm: false, sound: false,
-    friend: false, friendCount: 0, friends: [], kennel: false, hydrate: true, sitePrefs: {},
+    friend: false, friendCount: 0, friends: [], followMainCostume: false, kennel: false, hydrate: true, sitePrefs: {},
     happy: 75, lastTreat: 0, treatDay: '', treats: 0, plays: 0, learned: [],
     lastSeen: 0, streak: 0, playDay: '', seen: {},
     focusMode: '', focusEnd: 0
@@ -1411,7 +1411,12 @@
     P.friend = cnt > 0;
     while (P.friends.length < cnt) {
       var pr = FRIEND_PRESETS[P.friends.length % FRIEND_PRESETS.length];
-      P.friends.push({ name: pr.name, species: pr.species, breed: pr.breed, outfit: pr.outfit, size: pr.size });
+      P.friends.push({ name: pr.name, species: pr.species, breed: pr.breed, outfit: P.followMainCostume ? (P.outfit || 'auto') : pr.outfit, size: pr.size });
+    }
+    if (P.followMainCostume) {
+      for (var fi = 0; fi < P.friends.length; fi++) {
+        P.friends[fi].outfit = P.outfit || 'auto';
+      }
     }
     if (selectedIdx > cnt) selectedIdx = 0;
   }
@@ -3142,17 +3147,22 @@
       triggerScreenQuake();
       sound('thunder');
 
+      var mainCurFF4 = getCfg(0).outfit;
       dogs.forEach(function (dd, idx) {
-        var heroId = FF4_KEYS[idx % FF4_KEYS.length];
+        var heroId = P.followMainCostume ? mainCurFF4 : FF4_KEYS[idx % FF4_KEYS.length];
         var cfg = getCfg(dd.cfgIdx);
         cfg.outfit = heroId;
         dd.suitBusy = false;
         dressPet(dd, true);
         shockwave(dd.centerX(), H() - 20, '#3b82f6', 165);
         sparkBurst(dd.centerX(), H() - 26, ['#3b82f6', '#93c5fd', '#f97316', '#ffffff'], 22, 130);
-        setTimeout(function () {
-          triggerSuperSuitUp(dd, heroId);
-        }, idx * 220);
+        if (isSuper(heroId)) {
+          setTimeout(function () {
+            triggerSuperSuitUp(dd, heroId);
+          }, idx * 220);
+        } else {
+          dd.hop(420); dd.once('spin'); dd.love(3);
+        }
       });
       save();
       updateHeroBadge();
@@ -3468,11 +3478,11 @@
     var spacing = Math.min(115, Math.max(72, (W() - 160) / Math.max(1, n)));
     var startX = W() / 2 - ((n - 1) * spacing) / 2;
 
-    // Keep Main animal's outfit completely untouched; freshly RANDOMIZE distinct heroes for all friends!
+    // Keep Main animal's outfit untouched; if Follow Main Costume is ON, match main's costume instead of randomizing!
     var mainCur = getCfg(0).outfit;
     var heroPool = shuffleArr(HERO_KEYS.filter(function (k) { return k !== mainCur; }));
     var assigned = dogs.map(function (dd, idx) {
-      if (idx === 0) return mainCur;
+      if (idx === 0 || P.followMainCostume) return mainCur;
       return heroPool[(idx - 1) % heroPool.length];
     });
 
@@ -3560,10 +3570,10 @@
     var spacing = Math.min(115, Math.max(72, (W() - 160) / Math.max(1, n)));
     var startX = W() / 2 - ((n - 1) * spacing) / 2;
 
-    // Keep Main animal's outfit untouched; freshly RANDOMIZE distinct villains for all friends!
+    // Keep Main animal's outfit untouched; if Follow Main Costume is ON, match main's costume instead of randomizing!
     var vilPool = shuffleArr(VILLAIN_KEYS.filter(function (k) { return k !== mainCur; }));
     var assigned = dogs.map(function (dd, idx) {
-      if (idx === 0) return mainCur;
+      if (idx === 0 || P.followMainCostume) return mainCur;
       return vilPool[(idx - 1) % vilPool.length];
     });
 
@@ -4532,6 +4542,15 @@
     if (!ad) return;
     var cfg = getCfg(ad.cfgIdx);
     cfg.outfit = val;
+    if (ad.cfgIdx === 0 && P.followMainCostume) {
+      ensureFriendsArray();
+      dogs.forEach(function (dd, idx) {
+        if (idx > 0) {
+          getCfg(idx).outfit = val;
+          dressPet(dd, false);
+        }
+      });
+    }
     save();
     if (isSuper(val)) {
       dressPet(ad, true);
@@ -4586,6 +4605,15 @@
       el('div', { cls: 'pt' }, [el('span', { text: '🐾 Squad & Friends (click to control)' }), stepper]),
       el('div', { cls: 'btns' }, squadPills),
       el('div', { cls: 'btns', style: { marginTop: '7px' } }, [
+        el('button', {
+          type: 'button',
+          'data-a': 'followMainCostume',
+          cls: P.followMainCostume ? 'on' : '',
+          title: 'Friends copy the main animal’s costume and assemble won’t pick random heroes or villains',
+          text: P.followMainCostume ? '🔗 Follow Main Costume: ON' : '🔗 Follow Main Costume'
+        })
+      ]),
+      el('div', { cls: 'btns', style: { marginTop: '6px' } }, [
         el('button', { type: 'button', 'data-a': 'assemble', cls: 'assemble', text: '⚡ AVENGERS ASSEMBLE!' }),
         el('button', { type: 'button', 'data-a': 'vilassemble', cls: 'vilassemble', text: '😈 VILLAINS ASSEMBLE!' }),
         el('button', { type: 'button', 'data-a': 'ff4assemble', cls: 'ff4', text: '4️⃣ FANTASTIC FOUR!' })
@@ -4771,7 +4799,17 @@
     }
     var a = ev.target.closest && ev.target.closest('[data-a]'); if (!a) return;
     var act = a.getAttribute('data-a');
-    if (act === 'assemble') { avengersAssemble(); return; }
+    if (act === 'followMainCostume') {
+      P.followMainCostume = !P.followMainCostume;
+      if (P.followMainCostume) {
+        ensureFriendsArray();
+        dogs.forEach(function (dd, idx) {
+          if (idx > 0) getCfg(idx).outfit = P.outfit || 'auto';
+        });
+      }
+      save(); applyAll(); renderMenu(); return;
+    }
+    else if (act === 'assemble') { avengersAssemble(); return; }
     else if (act === 'vilassemble') { villainsAssemble(); return; }
     else if (act === 'ff4assemble') { fantasticFourAssemble(); return; }
     else if (act === 'friendPlus') {

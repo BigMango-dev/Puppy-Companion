@@ -2987,8 +2987,9 @@
     clearTimeout(d.actT); d.actT = setTimeout(function () { d.hold = false; d.until = 0; if (then) then(); }, ms);
   };
   Dog.prototype.hop = function (v) { if (this.y === 0) this.vy = v || (this.hero === 'hulk' || this.hero === 'thanos' ? 500 : 330); };
-  // Multi-monitor display layout (supports spanning across extended monitors with different heights!)
+  // Multi-monitor display layout (maps Windows physical screen coordinates to exact live CSS pixels!)
   var displayRects = null;
+  var lastLayoutPayload = null;
   function floorOffsetAt(px) {
     if (!displayRects || !displayRects.length) return 0;
     var x = (px === undefined || px === null) ? 60 : px;
@@ -3001,22 +3002,56 @@
     }
     return best ? (best.bottomGap || 0) : 0;
   }
-  function applyDisplayLayout(rects) {
-    if (!Array.isArray(rects) || !rects.length) return;
+  function applyDisplayLayout(payload) {
+    if (!payload) return;
+    lastLayoutPayload = payload;
+    var vw = W(), vh = H();
+    var rects = null;
+
+    if (payload.winPhys && Array.isArray(payload.displays) && payload.displays.length) {
+      var wp = payload.winPhys;
+      if (wp.width > 0 && wp.height > 0 && vw > 0 && vh > 0) {
+        var sx = vw / wp.width;
+        var sy = vh / wp.height;
+        rects = payload.displays.map(function (d) {
+          var cx = (d.x - wp.x) * sx;
+          var cy = (d.y - wp.y) * sy;
+          var cw = d.width * sx;
+          var ch = d.height * sy;
+          var bGap = Math.max(0, Math.min(Math.max(0, vh - 80), vh - (cy + ch)));
+          return { x: cx, y: cy, width: cw, height: ch, bottomGap: bGap, primary: !!d.primary };
+        });
+      }
+    } else if (Array.isArray(payload) && payload.length) {
+      // Legacy fallback: clamp safely inside live viewport so dock can never jump to middle of screen
+      rects = payload.map(function (d) {
+        var bGap = Math.max(0, Math.min(Math.max(0, vh - 80), d.bottomGap || 0));
+        return { x: d.x || 0, y: d.y || 0, width: d.width || vw, height: d.height || vh, bottomGap: bGap, primary: !!d.primary };
+      });
+    }
+
+    if (!rects || !rects.length) return;
     displayRects = rects;
+
     var pri = rects[0];
     for (var i = 0; i < rects.length; i++) {
       if (rects[i].primary) { pri = rects[i]; break; }
     }
-    var bGap = pri.bottomGap || 0;
-    dock.style.left = (pri.x + 12) + 'px';
-    dock.style.bottom = (bGap + 12) + 'px';
-    menu.style.left = (pri.x + 12) + 'px';
-    menu.style.bottom = (bGap + 52) + 'px';
+
+    var visLeft = Math.max(0, Math.min(Math.max(0, vw - 80), pri.x));
+    var visBottom = Math.max(0, Math.min(Math.max(0, vh - 80), pri.bottomGap || 0));
+    var visRight = Math.max(visLeft + 90, Math.min(vw, pri.x + pri.width));
+
+    dock.style.left = Math.round(visLeft + 12) + 'px';
+    dock.style.bottom = Math.round(visBottom + 12) + 'px';
+    menu.style.left = Math.round(visLeft + 12) + 'px';
+    menu.style.bottom = Math.round(visBottom + 52) + 'px';
+    menu.style.maxHeight = Math.min(630, Math.max(220, Math.round((pri.height || vh) - 80))) + 'px';
     kennel.style.right = 'auto';
-    kennel.style.left = Math.max(10, pri.x + pri.width - 84) + 'px';
-    kennel.style.bottom = (bGap + 2) + 'px';
-    dogs.forEach(function (dd) { dd.x = Math.min(dd.x, Math.max(0, W() - dd.W)); dd.draw(); });
+    kennel.style.left = Math.round(Math.max(10, visRight - 84)) + 'px';
+    kennel.style.bottom = Math.round(visBottom + 2) + 'px';
+
+    dogs.forEach(function (dd) { dd.x = Math.min(dd.x, Math.max(0, vw - dd.W)); dd.draw(); });
     placeToy();
   }
 
@@ -9066,7 +9101,7 @@
       }
       if (dragMode === 'pickup') {
         d.x = Math.max(0, Math.min(W() - d.W, ev.clientX - d.W / 2));
-        d.y = Math.max(0, H() - ev.clientY - d.H / 2);
+        d.y = Math.max(0, H() - floorOffsetAt(ev.clientX) - ev.clientY - d.H / 2);
         if (Math.abs(stepX) > 2) d.face = stepX > 0 ? 1 : -1;
         dragHist.push([performance.now(), ev.clientX, ev.clientY]); if (dragHist.length > 8) dragHist.shift();
         d.set('dangle'); d.draw();
@@ -9171,7 +9206,7 @@
   });
   toy.addEventListener('pointermove', function (ev) {
     if (!tdown) return;
-    ball.x = ev.clientX; ball.y = Math.max(0, floorY() - 10 - ev.clientY); ball.sx = 1; ball.sy = 1; placeToy();
+    ball.x = ev.clientX; ball.y = Math.max(0, floorY(ev.clientX) - 10 - ev.clientY); ball.sx = 1; ball.sy = 1; placeToy();
     tLast.push([performance.now(), ev.clientX, ev.clientY]); if (tLast.length > 8) tLast.shift();
   });
   toy.addEventListener('pointerup', function (ev) {
@@ -9573,7 +9608,7 @@
         el('button', { type: 'button', 'data-a': 'ben10assemble', cls: 'ben10assemble', text: '⌚ ULTIMATRIX!' }),
         el('button', { type: 'button', 'data-a': 'tfpassemble', cls: 'tfpassemble', text: '🤖 ROLL OUT!' })
       ]),
-      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v8)'])
+      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v9)'])
     ]));
 
     // Quick active costume power bar (visible even while roster sections are collapsed!)
@@ -9682,7 +9717,7 @@
       el('div', { cls: 'btns' }, tfpAutoBtns),
       el('div', { cls: 'rosterSub', text: 'Decepticons (Jets · Stealth UAV)' }),
       el('div', { cls: 'btns' }, tfpConBtns),
-      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v8)'])
+      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v9)'])
     ]);
 
     // === ANIMAL & LOOKS (for currently selected pet!) ===
@@ -10026,6 +10061,7 @@
     setInterval(updateFocusBadge, 1000);
     document.addEventListener('visibilitychange', start);
     window.addEventListener('resize', function () {
+      if (lastLayoutPayload) applyDisplayLayout(lastLayoutPayload);
       dogs.forEach(function (d) { d.x = Math.min(d.x, Math.max(0, W() - d.W)); d.draw(); });
       sky(); placeToy();
       if (window.desktopApi && window.desktopApi.getDisplayLayout) {

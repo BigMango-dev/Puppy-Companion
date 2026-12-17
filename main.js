@@ -6,69 +6,138 @@ let tray = null;
 let spanAllMonitors = true;
 let activeShortcut = 'Alt+Space';
 let rebuildTrayMenu = null;
+let settleTimer = null;
 
 // Prevent multiple instances
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
-function getTargetBounds() {
-  const displays = screen.getAllDisplays();
-  const primary = screen.getPrimaryDisplay();
-
-  if (!spanAllMonitors || displays.length <= 1) {
-    const wa = primary.workArea;
-    return {
-      union: { x: wa.x, y: wa.y, width: wa.width, height: wa.height },
-      displays: [{ x: 0, y: 0, width: wa.width, height: wa.height, bottomGap: 0, primary: true }]
-    };
-  }
-
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const d of displays) {
-    const wa = d.workArea;
-    if (wa.x < minX) minX = wa.x;
-    if (wa.y < minY) minY = wa.y;
-    if (wa.x + wa.width > maxX) maxX = wa.x + wa.width;
-    if (wa.y + wa.height > maxY) maxY = wa.y + wa.height;
-  }
-
-  const union = {
-    x: Math.round(minX),
-    y: Math.round(minY),
-    width: Math.round(maxX - minX),
-    height: Math.round(maxY - minY)
+function toPhysRect(targetWin, dipRect) {
+  try {
+    if (typeof screen.dipToScreenRect === 'function') {
+      const r = screen.dipToScreenRect(targetWin || null, {
+        x: Math.round(dipRect.x),
+        y: Math.round(dipRect.y),
+        width: Math.round(dipRect.width),
+        height: Math.round(dipRect.height)
+      });
+      return {
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        width: Math.max(1, Math.round(r.width)),
+        height: Math.max(1, Math.round(r.height))
+      };
+    }
+  } catch (_e) {}
+  return {
+    x: Math.round(dipRect.x),
+    y: Math.round(dipRect.y),
+    width: Math.max(1, Math.round(dipRect.width)),
+    height: Math.max(1, Math.round(dipRect.height))
   };
+}
 
-  const relDisplays = displays.map((d) => {
-    const wa = d.workArea;
+function toDipRect(targetWin, physRect) {
+  try {
+    if (typeof screen.screenToDipRect === 'function') {
+      const r = screen.screenToDipRect(targetWin || null, {
+        x: Math.round(physRect.x),
+        y: Math.round(physRect.y),
+        width: Math.round(physRect.width),
+        height: Math.round(physRect.height)
+      });
+      return {
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        width: Math.max(1, Math.round(r.width)),
+        height: Math.max(1, Math.round(r.height))
+      };
+    }
+  } catch (_e) {}
+  return {
+    x: Math.round(physRect.x),
+    y: Math.round(physRect.y),
+    width: Math.max(1, Math.round(physRect.width)),
+    height: Math.max(1, Math.round(physRect.height))
+  };
+}
+
+function getPhysicalDisplayInfo() {
+  const all = screen.getAllDisplays();
+  const primary = screen.getPrimaryDisplay();
+  const list = (!spanAllMonitors || all.length <= 1) ? [primary] : all;
+
+  const physDisplays = list.map((d) => {
+    const pr = toPhysRect(null, d.workArea);
     return {
-      x: Math.round(wa.x - minX),
-      y: Math.round(wa.y - minY),
-      width: Math.round(wa.width),
-      height: Math.round(wa.height),
-      bottomGap: Math.max(0, Math.round(maxY - (wa.y + wa.height))),
+      x: pr.x,
+      y: pr.y,
+      width: pr.width,
+      height: pr.height,
+      scaleFactor: d.scaleFactor || 1,
       primary: d.id === primary.id
     };
   });
 
-  return { union, displays: relDisplays };
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const pd of physDisplays) {
+    if (pd.x < minX) minX = pd.x;
+    if (pd.y < minY) minY = pd.y;
+    if (pd.x + pd.width > maxX) maxX = pd.x + pd.width;
+    if (pd.y + pd.height > maxY) maxY = pd.y + pd.height;
+  }
+
+  const physUnion = {
+    x: Math.round(minX),
+    y: Math.round(minY),
+    width: Math.max(1, Math.round(maxX - minX)),
+    height: Math.max(1, Math.round(maxY - minY))
+  };
+
+  return { physUnion, physDisplays };
 }
 
-function sendDisplayLayout(displays) {
+function buildLayoutPayload() {
+  const { physUnion, physDisplays } = getPhysicalDisplayInfo();
+  let winPhys = physUnion;
+  if (win && !win.isDestroyed()) {
+    winPhys = toPhysRect(win, win.getBounds());
+  }
+  return { winPhys, displays: physDisplays };
+}
+
+function sendDisplayLayout() {
   if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
-    win.webContents.send('display-layout', displays);
+    win.webContents.send('display-layout', buildLayoutPayload());
   }
 }
 
 function positionWindow() {
   if (!win || win.isDestroyed()) return;
-  const info = getTargetBounds();
-  // Temporarily allow resizing so Windows DWM lets the frameless overlay span all extended monitors
-  win.setResizable(true);
-  win.setBounds(info.union);
-  win.setResizable(false);
-  sendDisplayLayout(info.displays);
+  const { physUnion } = getPhysicalDisplayInfo();
+  const dipTarget = toDipRect(win, physUnion);
+  win.setBounds(dipTarget);
+
+  if (settleTimer) clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    if (!win || win.isDestroyed()) return;
+    // Second pass corrects Windows mixed-DPI WM_DPICHANGED shifts after moving across monitors
+    const latest = getPhysicalDisplayInfo().physUnion;
+    const actualPhys = toPhysRect(win, win.getBounds());
+    const diff =
+      Math.abs(actualPhys.x - latest.x) +
+      Math.abs(actualPhys.y - latest.y) +
+      Math.abs(actualPhys.width - latest.width) +
+      Math.abs(actualPhys.height - latest.height);
+    if (diff > 4) {
+      win.setBounds(toDipRect(win, latest));
+    }
+    sendDisplayLayout();
+    setTimeout(sendDisplayLayout, 120);
+  }, 90);
+
+  sendDisplayLayout();
 }
 
 function toggleWindowVisibility() {
@@ -109,12 +178,15 @@ function registerToggleShortcut(preferred) {
 }
 
 function createWindow() {
-  const info = getTargetBounds();
+  const { physUnion } = getPhysicalDisplayInfo();
+  const initDip = toDipRect(null, physUnion);
   win = new BrowserWindow({
-    x: info.union.x,
-    y: info.union.y,
-    width: info.union.width,
-    height: info.union.height,
+    x: initDip.x,
+    y: initDip.y,
+    width: initDip.width,
+    height: initDip.height,
+    minWidth: 1,
+    minHeight: 1,
     transparent: true,
     frame: false,
     alwaysOnTop: true,
@@ -137,9 +209,11 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'index.html'));
 
   win.once('ready-to-show', positionWindow);
+  win.on('resize', sendDisplayLayout);
+  win.on('move', sendDisplayLayout);
   win.webContents.on('did-finish-load', () => {
     positionWindow();
-    setTimeout(positionWindow, 250);
+    setTimeout(positionWindow, 260);
   });
 
   win.on('closed', () => { win = null; });
@@ -168,6 +242,10 @@ function createTray() {
           positionWindow();
           rebuildTrayMenu();
         }
+      },
+      {
+        label: 'Reset Window Position',
+        click: () => positionWindow()
       },
       {
         label: 'Hide/Show Shortcut',
@@ -218,7 +296,7 @@ ipcMain.on('set-ignore-mouse', (_ev, ignore) => {
 });
 
 ipcMain.handle('get-display-layout', () => {
-  return getTargetBounds().displays;
+  return buildLayoutPayload();
 });
 
 app.whenReady().then(() => {

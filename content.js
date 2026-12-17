@@ -3051,7 +3051,13 @@
     kennel.style.left = Math.round(Math.max(10, visRight - 84)) + 'px';
     kennel.style.bottom = Math.round(visBottom + 2) + 'px';
 
-    dogs.forEach(function (dd) { dd.x = Math.min(dd.x, Math.max(0, vw - dd.W)); dd.draw(); });
+    dogs.forEach(function (dd) {
+      dd.x = Math.max(0, Math.min(Math.max(0, vw - dd.W), dd.x));
+      if (dd.flying) dd.y = Math.max(0, Math.min(Math.max(0, vh - dd.H), dd.y));
+      if (typeof dd.goal === 'number') dd.goal = Math.max(0, Math.min(Math.max(0, vw - dd.W), dd.goal));
+      dd.draw();
+    });
+    ball.x = Math.max(10, Math.min(Math.max(20, vw - 10), ball.x));
     placeToy();
   }
 
@@ -8614,36 +8620,40 @@
         if (bWallR > 220 && ball.y < H()) { spawnTrail(w - 8, floorY() - 10 - ball.y, '#cbd5e1'); sound('crunch'); }
       }
 
-      // Elastic Ball-to-Pet Collision
+      // Elastic Ball-to-Pet Collision (pets boink / headbutt bouncing & thrown balls back up!)
       if (now > (ball.hitCd || 0) && ball.y < H() + 20) {
-        var bScrY = floorY() - 10 - ball.y;
+        var bScrY = floorY(ball.x) - 10 - ball.y;
         for (var bi = 0; bi < dogs.length; bi++) {
           var pd = dogs[bi];
           if (!pd || pd.dangling || pd.suitBusy) continue;
-          if (pd === ball.fetcher) continue;
+          if (pd === ball.fetcher) {
+            if (pd.flying && (now - (ball.thrownAt || 0)) > 200) continue;
+            if (!pd.flying && ball.y < 18 && Math.abs(ball.vy) < 140 && Math.abs(ball.vx) < 180) continue;
+          }
           var dxB = ball.x - pd.centerX();
           var dyB = bScrY - pd.screenCenterY();
-          var hitRx = pd.W * 0.46 + 10, hitRy = pd.H * 0.46 + 10;
+          var hitRx = pd.W * 0.48 + 11, hitRy = pd.H * 0.48 + 11;
           var normD = Math.hypot(dxB / hitRx, dyB / hitRy);
-          if (normD < 1 && (Math.hypot(ball.vx, ball.vy) > 190 || Math.hypot(pd.vx, pd.vy) > 190)) {
+          var petRunVx = (pd.goal !== null && !pd.flying && (pd.cls.indexOf('run') >= 0 || pd.cls.indexOf('walk') >= 0)) ? pd.face * (pd.speed || 0) : (pd.vx || 0);
+          if (normD < 1 && (Math.hypot(ball.vx, ball.vy) > 150 || Math.hypot(petRunVx, pd.vy) > 150)) {
             ball.hitCd = now + 180;
             var distB = Math.max(1, Math.hypot(dxB, dyB));
             var nx = dxB / distB;
             var nyUp = -(dyB / distB);
-            var relSpd = Math.hypot(ball.vx - pd.vx, ball.vy - pd.vy);
-            var kick = Math.max(280, relSpd * 0.82);
-            ball.vx = nx * kick + pd.vx * 0.45;
-            ball.vy = Math.max(240, nyUp * kick + pd.vy * 0.45);
-            ball.omega = (ball.vx >= 0 ? 1 : -1) * Math.min(1200, relSpd * 1.1);
-            ball.sx = 1.26; ball.sy = 0.76;
+            var relSpd = Math.hypot(ball.vx - petRunVx, ball.vy - pd.vy);
+            var kick = Math.max(320, relSpd * 0.85);
+            ball.vx = nx * kick + petRunVx * 0.45;
+            ball.vy = Math.max(dyB <= 4 ? 420 : 280, nyUp * kick + pd.vy * 0.45);
+            ball.omega = (ball.vx >= 0 ? 1 : -1) * Math.min(1200, relSpd * 1.15);
+            ball.sx = 1.28; ball.sy = 0.74;
             sound('crunch');
-            sparkBurst(ball.x, bScrY, ['#fde047', '#ffffff'], 8, 45);
+            sparkBurst(ball.x, bScrY, ['#fde047', '#ffffff'], 10, 52);
             if (!pd.flying && !pd.swinging) {
               pd.sx = 1.16; pd.sy = 0.86;
-              if (Math.abs(ball.vy) > 480) {
-                pd.vx = (pd.vx || 0) - nx * 160;
-                if (pd.y === 0) pd.vy = Math.max(pd.vy, 220);
-                pd.say(pick(['Bonk! 🎾', 'Boop!', 'Heads up!']), 1100);
+              if (Math.abs(ball.vy) > 380) {
+                if (pd !== ball.fetcher) pd.vx = (pd.vx || 0) - nx * 160;
+                if (pd.y === 0) pd.vy = Math.max(pd.vy, 230);
+                pd.say(pick(['Bonk! 🎾', 'Boop!', 'Boink! 🎾', 'Heads up!']), 1100);
               }
             }
             break;
@@ -8809,7 +8819,8 @@
 
       // Thrown Pet-to-Ball Kick & Pet-to-Pet Playful Bump
       if (d.thrown && d.y < H() + 20) {
-        if (ball.mode === 'rest' && Math.hypot(d.centerX() - ball.x, d.screenCenterY() - (floorY() - 10 - ball.y)) < d.W * 0.55) {
+        if ((ball.mode === 'rest' || (ball.mode === 'fly' && now > (ball.hitCd || 0))) && Math.hypot(d.centerX() - ball.x, d.screenCenterY() - (floorY(ball.x) - 10 - ball.y)) < d.W * 0.58) {
+          ball.hitCd = now + 180;
           ball.mode = 'fly';
           ball.vx = (d.vx || d.face * 260) * 1.15 + rnd(-120, 120);
           ball.vy = Math.max(460, Math.abs(d.vy) * 0.75 + 260);
@@ -9019,7 +9030,7 @@
             completeBallCatch(d, ball.fetchToken, ball.fetchHome, ball.y > 24);
           }
         } else if (d.y === 0) {
-          var lowEnough = ball.mode === 'rest' || (elapsedThrow > 220 && ball.y <= 22 && Math.abs(ball.vy) < 240);
+          var lowEnough = ball.mode === 'rest' || (elapsedThrow > 260 && ball.y <= 14 && Math.abs(ball.vy) < 120 && Math.abs(ball.vx) < 160);
           if (lowEnough && dxCatch < Math.max(40, d.W * 0.52)) {
             completeBallCatch(d, ball.fetchToken, ball.fetchHome, false);
           }
@@ -9608,7 +9619,7 @@
         el('button', { type: 'button', 'data-a': 'ben10assemble', cls: 'ben10assemble', text: '⌚ ULTIMATRIX!' }),
         el('button', { type: 'button', 'data-a': 'tfpassemble', cls: 'tfpassemble', text: '🤖 ROLL OUT!' })
       ]),
-      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v9)'])
+      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v10)'])
     ]));
 
     // Quick active costume power bar (visible even while roster sections are collapsed!)
@@ -9717,7 +9728,7 @@
       el('div', { cls: 'btns' }, tfpAutoBtns),
       el('div', { cls: 'rosterSub', text: 'Decepticons (Jets · Stealth UAV)' }),
       el('div', { cls: 'btns' }, tfpConBtns),
-      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v9)'])
+      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v10)'])
     ]);
 
     // === ANIMAL & LOOKS (for currently selected pet!) ===
@@ -10062,7 +10073,8 @@
     document.addEventListener('visibilitychange', start);
     window.addEventListener('resize', function () {
       if (lastLayoutPayload) applyDisplayLayout(lastLayoutPayload);
-      dogs.forEach(function (d) { d.x = Math.min(d.x, Math.max(0, W() - d.W)); d.draw(); });
+      dogs.forEach(function (d) { d.x = Math.max(0, Math.min(Math.max(0, W() - d.W), d.x)); if (typeof d.goal === 'number') d.goal = Math.max(0, Math.min(Math.max(0, W() - d.W), d.goal)); d.draw(); });
+      ball.x = Math.max(10, Math.min(Math.max(20, W() - 10), ball.x));
       sky(); placeToy();
       if (window.desktopApi && window.desktopApi.getDisplayLayout) {
         window.desktopApi.getDisplayLayout().then(applyDisplayLayout).catch(function () {});

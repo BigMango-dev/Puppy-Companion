@@ -2804,7 +2804,7 @@
   // ---------- state ----------
   var P = {
     on: true, name: '', species: 'dog', breed: 'corgi', outfit: 'auto', size: 100, calm: false, sound: false,
-    friend: false, friendCount: 0, friends: [], followMainCostume: false, kennel: false, hydrate: true, sitePrefs: {},
+    friend: false, friendCount: 0, friends: [], followMainCostume: false, autoBall: false, kennel: false, hydrate: true, sitePrefs: {},
     happy: 75, lastTreat: 0, treatDay: '', treats: 0, plays: 0, learned: [],
     lastSeen: 0, streak: 0, playDay: '', seen: {},
     focusMode: '', focusEnd: 0
@@ -8300,7 +8300,8 @@
   }
 
   // ---------- Ball & Treats (Full Physics + Upward Off-Screen Sky Tracker) ----------
-  var ball = { x: 68, y: 0, vx: 0, vy: 0, rot: 0, omega: 0, sx: 1, sy: 1, peakY: 0, mode: 'rest', fetchToken: 0, fetchTimer: 0, fetcher: null, fetchHome: 68, thrownAt: 0, restSince: 0, hitCd: 0 };
+  var AUTO_BALL_IDLE_MS = 15 * 60000;
+  var ball = { x: 68, y: 0, vx: 0, vy: 0, rot: 0, omega: 0, sx: 1, sy: 1, peakY: 0, mode: 'rest', fetchToken: 0, fetchTimer: 0, fetcher: null, fetchHome: 68, thrownAt: 0, restSince: 0, hitCd: 0, autoApproach: false, autoApproachAt: 0, nextAutoAt: 0 };
   var ballSkyBadge = el('div', { cls: 'pupSkyBadge ball' });
   fx.appendChild(ballSkyBadge);
   var items = [];
@@ -8354,7 +8355,10 @@
       if (msg) fd.say(msg, 1800);
     }
     ball.fetcher = null;
+    ball.autoApproach = false;
+    ball.autoApproachAt = 0;
     ball.restSince = 0;
+    if (P.autoBall) ball.nextAutoAt = performance.now() + AUTO_BALL_IDLE_MS;
   }
 
   function canPetFly(d) {
@@ -8382,6 +8386,7 @@
       }
       ball.x = Math.max(10, Math.min(W() - 10, fd.centerX() + fd.face * fd.W * .55));
       ball.y = 0; ball.mode = 'rest'; placeToy();
+      if (P.autoBall) ball.nextAutoAt = performance.now() + AUTO_BALL_IDLE_MS;
       fd.act('sit look', 1800);
       fd.say(wasMidAir ? 'Sky catch! Again! 🎾' : 'Again!');
       fd.love(2); P.happy = Math.min(100, P.happy + 6); played(2);
@@ -8399,6 +8404,94 @@
     } else {
       fd.goTo(dropX, 230, dropOffBall);
     }
+  }
+
+  function chaseBall(fd, homeX, isAuto) {
+    if (!fd || P.focusMode === 'focus') { start(); return; }
+    var token = ++ball.fetchToken;
+    ball.fetcher = fd;
+    ball.autoApproach = false;
+    ball.autoApproachAt = 0;
+    ball.fetchHome = homeX;
+    ball.restSince = 0;
+    clearTimeout(ball.fetchTimer); ball.fetchTimer = 0;
+
+    fd.follow = false; fd.petting = false; fd.suitBusy = false;
+    var aerial = canPetFly(fd);
+    if (aerial) {
+      fd.flying = true;
+      if (!isAuto) fd.say(ball.vy > 1150 ? 'Sky catch incoming!! 🚀🎾' : 'Aerial fetch!! ✈️🎾', 1900);
+      sound(spMetaOf(fd.species).snd);
+      var chaseSpd = Math.max(430, Math.min(640, Math.hypot(ball.vx, ball.vy) * 0.55 + 340));
+      fd.flyTo(
+        function () { return Math.max(0, Math.min(W() - fd.W, ball.x - fd.W / 2)); },
+        function () { return Math.max(0, Math.min(H() - fd.H - 12 - floorOffsetAt(ball.x), ball.y)); },
+        chaseSpd,
+        function fetchFly() {
+          if (ball.fetchToken !== token) return;
+          if (ball.mode === 'held') { abandonBall('Hey, throw it!'); return; }
+          if (ball.mode === 'rest') { completeBallCatch(fd, token, homeX, false); }
+        }
+      );
+    } else {
+      fd.flying = false; fd.goalY = null; fd.tilt = 0;
+      if (!isAuto) fd.say(ball.vy > 1150 ? 'Whoa! High ball!! ☁️🎾' : 'Ball!!');
+      sound(spMetaOf(fd.species).snd);
+      var runSpd = fd.species === 'tortoise' && !fd.hero ? 240 : 320;
+      fd.goTo(function () { return Math.max(0, Math.min(W() - fd.W, ball.x - fd.W / 2)); }, runSpd, function fetchIt() {
+        if (ball.fetchToken !== token) return;
+        if (ball.mode === 'held') { abandonBall('Hey, throw it!'); return; }
+        if (ball.mode === 'rest') { completeBallCatch(fd, token, homeX, false); }
+      });
+    }
+    start();
+  }
+
+  function kickAutoBall(pd, token) {
+    if (!pd || ball.fetchToken !== token || !ball.autoApproach || ball.mode !== 'rest') return;
+    ball.autoApproach = false;
+    ball.autoApproachAt = 0;
+    var nowKick = performance.now();
+    var kickDir = ball.x < W() * 0.28 ? 1 : (ball.x > W() * 0.72 ? -1 : (Math.random() < 0.5 ? 1 : -1));
+    ball.mode = 'fly';
+    ball.vx = kickDir * rnd(300, 680);
+    ball.vy = rnd(600, 1020);
+    ball.omega = ball.vx * 2.5;
+    ball.peakY = 0;
+    ball.sx = 1.28; ball.sy = 0.74;
+    ball.thrownAt = nowKick;
+    ball.hitCd = nowKick + 260;
+    pd.face = kickDir;
+    pd.flying = false; pd.y = 0; pd.tilt = 0;
+    pd.sx = 1.16; pd.sy = 0.86;
+    pd.hop(280);
+    sound('crunch');
+    sparkBurst(ball.x, floorY(ball.x) - 10, ['#fde047', '#ffffff'], 10, 52);
+    pd.say(pick(['Boop! 🎾', 'Boink! 🎾', 'Wheee! 🎾', 'Catch! 🎾']), 1400);
+    chaseBall(pd, pd.centerX(), true);
+  }
+
+  function startAutoBallPlay(pd, now) {
+    if (!pd || ball.mode !== 'rest' || ball.fetcher) return;
+    var token = ++ball.fetchToken;
+    ball.fetcher = pd;
+    ball.autoApproach = true;
+    ball.autoApproachAt = now;
+    ball.restSince = 0;
+    ball.nextAutoAt = now + AUTO_BALL_IDLE_MS;
+    clearTimeout(ball.fetchTimer); ball.fetchTimer = 0;
+
+    pd.follow = false; pd.petting = false; pd.suitBusy = false;
+    pd.say(pick(['Ooh, ball! 🎾', 'Ball time! 🎾', 'Play time! 🎾']), 1500);
+    var targetXFn = function () { return Math.max(0, Math.min(W() - pd.W, ball.x - pd.W / 2)); };
+    var onReach = function () { kickAutoBall(pd, token); };
+    if (pd.flying) {
+      pd.flyTo(targetXFn, 0, 300, onReach);
+    } else {
+      var runSpd = pd.species === 'tortoise' && !pd.hero ? 220 : 280;
+      pd.goTo(targetXFn, runSpd, onReach);
+    }
+    start();
   }
 
   function dropItem(kind, x, sp) {
@@ -8726,6 +8819,7 @@
         ball.vy = 0;
         ball.omega = 0;
         ball.sx = 1; ball.sy = 1; ball.peakY = 0;
+        if (P.autoBall && !ball.fetcher) ball.nextAutoAt = now + AUTO_BALL_IDLE_MS;
       }
       placeToy();
     }
@@ -8740,6 +8834,25 @@
 
     if (bf) { bf.t += dt; bf.x += bf.v * dt; bf.el.style.transform = 'translate(' + bf.x.toFixed(1) + 'px,' + (H() - 110 + Math.sin(bf.t * 3) * 30).toFixed(1) + 'px)'; if (bf.x < -40 || bf.x > w + 40) { bf.el.remove(); bf = null; } }
     if (bird) { bird.x += bird.v * dt; bird.el.style.transform = 'translate(' + bird.x.toFixed(1) + 'px,' + (H() - 160 + Math.sin(bird.x / 40) * 8).toFixed(1) + 'px)' + (bird.v < 0 ? ' scaleX(-1)' : ''); if (bird.x < -40 || bird.x > w + 40) { bird.el.remove(); bird = null; } }
+    if (P.autoBall && !reduced && !isCalmHere() && P.focusMode !== 'focus' && !assembleBusy && !laserOn) {
+      if (ball.mode === 'rest' && !ball.fetcher) {
+        if (!ball.nextAutoAt) {
+          ball.nextAutoAt = now + AUTO_BALL_IDLE_MS;
+        } else if (now >= ball.nextAutoAt) {
+          var avail = dogs.filter(function (dd) {
+            return dd && !dd.dangling && !dd.tugging && !dd.petting && !dd.follow && !dd.suitBusy && !dd.swinging && !dd.thrown && !dd.carrying;
+          });
+          if (avail.length) {
+            var ad = activeDog();
+            var chosen = (ad && avail.indexOf(ad) >= 0 && (avail.length === 1 || Math.random() < 0.65)) ? ad : pick(avail);
+            startAutoBallPlay(chosen, now);
+          } else {
+            ball.nextAutoAt = now + 4000;
+          }
+        }
+      }
+    }
+
     stepCat(dt);
     dogs.forEach(function (d) { stepDog(d, now, dt, w); });
     raf = requestAnimationFrame(step);
@@ -9054,7 +9167,13 @@
       d.tilt *= 0.88;
     }
 
-    if (d === ball.fetcher && !d.dangling && !d.tugging && !d.suitBusy) {
+    if (d === ball.fetcher && ball.autoApproach) {
+      if (ball.mode !== 'rest' || d.dangling || d.tugging || d.follow || d.suitBusy || (now - (ball.autoApproachAt || 0)) > 12000) {
+        abandonBall();
+      } else if (Math.abs(d.centerX() - ball.x) < Math.max(42, d.W * 0.54) && d.y <= 14) {
+        kickAutoBall(d, ball.fetchToken);
+      }
+    } else if (d === ball.fetcher && !d.dangling && !d.tugging && !d.suitBusy) {
       if (ball.mode === 'fly') {
         ball.restSince = 0;
       } else if (ball.mode === 'rest') {
@@ -9252,7 +9371,9 @@
   var tdown = false, tLast = [];
   toy.addEventListener('pointerdown', function (ev) {
     if (!isVisibleHere()) return; ev.preventDefault(); ev.stopPropagation();
-    tdown = true; ball.mode = 'held'; tLast = [[performance.now(), ev.clientX, ev.clientY]];
+    tdown = true; ball.mode = 'held'; ball.autoApproach = false; ball.autoApproachAt = 0;
+    if (P.autoBall) ball.nextAutoAt = performance.now() + AUTO_BALL_IDLE_MS;
+    tLast = [[performance.now(), ev.clientX, ev.clientY]];
     clearTimeout(ball.fetchTimer);
     toy.setPointerCapture && toy.setPointerCapture(ev.pointerId);
   });
@@ -9277,42 +9398,8 @@
     }
     ball.mode = 'fly'; var home = ev.clientX;
     ball.thrownAt = nowUp; ball.restSince = 0; ball.fetchHome = home;
-    var fd = activeDog();
-    if (!fd || P.focusMode === 'focus') { start(); return; }
-
-    var token = ++ball.fetchToken;
-    ball.fetcher = fd;
-    clearTimeout(ball.fetchTimer); ball.fetchTimer = 0;
-
-    fd.follow = false; fd.petting = false; fd.suitBusy = false;
-    var aerial = canPetFly(fd);
-    if (aerial) {
-      fd.flying = true;
-      fd.say(ball.vy > 1150 ? 'Sky catch incoming!! 🚀🎾' : 'Aerial fetch!! ✈️🎾', 1900);
-      sound(spMetaOf(fd.species).snd);
-      var chaseSpd = Math.max(430, Math.min(640, Math.hypot(ball.vx, ball.vy) * 0.55 + 340));
-      fd.flyTo(
-        function () { return Math.max(0, Math.min(W() - fd.W, ball.x - fd.W / 2)); },
-        function () { return Math.max(0, Math.min(H() - fd.H - 12 - floorOffsetAt(ball.x), ball.y)); },
-        chaseSpd,
-        function fetchFly() {
-          if (ball.fetchToken !== token) return;
-          if (ball.mode === 'held') { abandonBall('Hey, throw it!'); return; }
-          if (ball.mode === 'rest') { completeBallCatch(fd, token, home, false); }
-        }
-      );
-    } else {
-      fd.flying = false; fd.goalY = null; fd.tilt = 0;
-      fd.say(ball.vy > 1150 ? 'Whoa! High ball!! ☁️🎾' : 'Ball!!');
-      sound(spMetaOf(fd.species).snd);
-      var runSpd = fd.species === 'tortoise' && !fd.hero ? 240 : 320;
-      fd.goTo(function () { return Math.max(0, Math.min(W() - fd.W, ball.x - fd.W / 2)); }, runSpd, function fetchIt() {
-        if (ball.fetchToken !== token) return;
-        if (ball.mode === 'held') { abandonBall('Hey, throw it!'); return; }
-        if (ball.mode === 'rest') { completeBallCatch(fd, token, home, false); }
-      });
-    }
-    start();
+    if (P.autoBall) ball.nextAutoAt = nowUp + AUTO_BALL_IDLE_MS;
+    chaseBall(activeDog(), home, false);
   });
 
   // Treats (targets active pet!)
@@ -9660,7 +9747,7 @@
         el('button', { type: 'button', 'data-a': 'ben10assemble', cls: 'ben10assemble', text: '⌚ ULTIMATRIX!' }),
         el('button', { type: 'button', 'data-a': 'tfpassemble', cls: 'tfpassemble', text: '🤖 ROLL OUT!' })
       ]),
-      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v11)'])
+      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v13)'])
     ]));
 
     // Quick active costume power bar (visible even while roster sections are collapsed!)
@@ -9769,7 +9856,7 @@
       el('div', { cls: 'btns' }, tfpAutoBtns),
       el('div', { cls: 'rosterSub', text: 'Decepticons (Jets · Stealth UAV)' }),
       el('div', { cls: 'btns' }, tfpConBtns),
-      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v11)'])
+      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v13)'])
     ]);
 
     // === ANIMAL & LOOKS (for currently selected pet!) ===
@@ -9802,6 +9889,13 @@
       makeMeter('Friends', lv === 4 ? 100 : P.plays / nextAt * 100, 'Lv ' + lv),
       el('div', { cls: 'btns', style: { marginTop: '6px' } }, [
         el('button', { type: 'button', 'data-a': 'treat', text: '🦴 Treat' }),
+        el('button', {
+          type: 'button',
+          'data-a': 'autoBall',
+          cls: P.autoBall ? 'on' : '',
+          title: 'When ON, your pet will run over, toss/boink the ball, and play with it by itself after 15 mins idle',
+          text: P.autoBall ? '🎾 Auto Ball: ON' : '🎾 Auto Ball: OFF'
+        }),
         el('button', { type: 'button', 'data-a': 'laser', cls: laserOn ? 'on' : '', text: '🔴 Laser' }),
         el('button', { type: 'button', 'data-a': 'party', text: '🎉 Party' }),
         el('button', { type: 'button', 'data-a': 'snack', text: '☕ Snack' }),
@@ -9972,6 +10066,20 @@
       if (P.friendCount > 0) { P.friendCount--; P.friend = P.friendCount > 0; save(); applyAll(); }
     }
     else if (act === 'treat') giveTreat(activeDog());
+    else if (act === 'autoBall') {
+      P.autoBall = !P.autoBall;
+      var adBall = activeDog();
+      if (P.autoBall) {
+        ball.nextAutoAt = performance.now() + AUTO_BALL_IDLE_MS;
+        if (adBall) adBall.say('Auto ball ON (15m)! 🎾', 1600);
+        start();
+      } else {
+        ball.nextAutoAt = 0;
+        if (ball.autoApproach) abandonBall();
+        if (adBall) adBall.say('Auto ball OFF', 1400);
+      }
+      save(); renderMenu(); return;
+    }
     else if (act === 'laser') laser(!laserOn);
     else if (act === 'party') { fireworks(4); dogs.forEach(function (dd) { confetti(dd.centerX(), H() - 60, 28); dd.hop(450); dd.once('spin'); dd.say('Party! 🎉'); }); }
     else if (act === 'snack') { setMenuOpen(false); snack(); return; }

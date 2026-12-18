@@ -1,0 +1,43 @@
+name: Build macOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Ensure icon.png is at least 512x512 for macOS
+        run: |
+          if [ -f icon.png ]; then
+            W=$(sips -g pixelWidth icon.png | awk '/pixelWidth/{print $2}')
+            if [ -n "$W" ] && [ "$W" -lt 512 ]; then
+              sips -z 512 512 icon.png --out icon.png
+            fi
+          fi
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build macOS .dmg and .zip
+        run: npm run build:mac
+
+      - name: Upload macOS builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: Puppy-Companion-macOS
+          path: |
+            dist/*.dmg
+            dist/*.zip

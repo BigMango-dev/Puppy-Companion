@@ -1,10 +1,13 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut } = require('electron');
 const path = require('path');
 
+const isMac = process.platform === 'darwin';
+
 let win = null;
 let tray = null;
-let spanAllMonitors = true;
-let activeShortcut = 'Alt+Space';
+// macOS "Displays have separate Spaces" clips single windows spanning monitors, so default to primary display on macOS
+let spanAllMonitors = !isMac;
+let activeShortcut = isMac ? 'Alt+Shift+P' : 'Alt+Space';
 let rebuildTrayMenu = null;
 let settleTimer = null;
 
@@ -155,11 +158,19 @@ function toggleWindowVisibility() {
   if (rebuildTrayMenu) rebuildTrayMenu();
 }
 
+function formatShortcutLabel(accel) {
+  if (isMac) {
+    return accel.replace('Alt', 'Option').replace('Control', 'Ctrl');
+  }
+  return accel.replace('Control', 'Ctrl');
+}
+
 function registerToggleShortcut(preferred) {
   globalShortcut.unregisterAll();
-  const candidates = preferred
-    ? [preferred, 'Alt+Space', 'Control+Space', 'Alt+Shift+P']
+  const defaults = isMac
+    ? ['Alt+Shift+P', 'Control+Space', 'Alt+Space']
     : ['Alt+Space', 'Control+Space', 'Alt+Shift+P'];
+  const candidates = preferred ? [preferred, ...defaults] : defaults;
   const tried = new Set();
   for (const accel of candidates) {
     if (tried.has(accel)) continue;
@@ -221,7 +232,8 @@ function createWindow() {
 
 function createTray() {
   const iconPath = path.join(__dirname, 'icon.png');
-  const trayIcon = nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 });
+  const iconSize = isMac ? 18 : 16;
+  const trayIcon = nativeImage.createFromPath(iconPath).resize({ width: iconSize, height: iconSize });
   tray = new Tray(trayIcon);
   tray.setToolTip('Puppy Companion');
 
@@ -230,7 +242,7 @@ function createTray() {
     const isVisible = win && !win.isDestroyed() ? win.isVisible() : false;
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: (isVisible ? 'Hide Companion' : 'Show Companion') + ' (' + activeShortcut.replace('Control', 'Ctrl') + ')',
+        label: (isVisible ? 'Hide Companion' : 'Show Companion') + ' (' + formatShortcutLabel(activeShortcut) + ')',
         click: toggleWindowVisibility
       },
       {
@@ -251,7 +263,7 @@ function createTray() {
         label: 'Hide/Show Shortcut',
         submenu: [
           {
-            label: 'Alt + Space',
+            label: isMac ? 'Option + Space' : 'Alt + Space',
             type: 'radio',
             checked: activeShortcut === 'Alt+Space',
             click: () => registerToggleShortcut('Alt+Space')
@@ -263,7 +275,7 @@ function createTray() {
             click: () => registerToggleShortcut('Control+Space')
           },
           {
-            label: 'Alt + Shift + P',
+            label: isMac ? 'Option + Shift + P' : 'Alt + Shift + P',
             type: 'radio',
             checked: activeShortcut === 'Alt+Shift+P',
             click: () => registerToggleShortcut('Alt+Shift+P')
@@ -271,7 +283,7 @@ function createTray() {
         ]
       },
       {
-        label: 'Start with Windows',
+        label: isMac ? 'Start at Login' : 'Start with Windows',
         type: 'checkbox',
         checked: !!loginSettings.openAtLogin,
         click: (item) => {
@@ -286,7 +298,10 @@ function createTray() {
   };
 
   rebuildTrayMenu();
-  tray.on('click', toggleWindowVisibility);
+  // On macOS, clicking a menu bar icon opens the menu automatically
+  if (!isMac) {
+    tray.on('click', toggleWindowVisibility);
+  }
 }
 
 ipcMain.on('set-ignore-mouse', (_ev, ignore) => {
@@ -300,9 +315,12 @@ ipcMain.handle('get-display-layout', () => {
 });
 
 app.whenReady().then(() => {
+  if (isMac && app.dock) {
+    app.dock.hide();
+  }
   createWindow();
   createTray();
-  registerToggleShortcut('Alt+Space');
+  registerToggleShortcut(activeShortcut);
   screen.on('display-added', positionWindow);
   screen.on('display-removed', positionWindow);
   screen.on('display-metrics-changed', positionWindow);

@@ -1,19 +1,51 @@
 name: Build macOS App
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
+
 jobs:
   build-mac:
     runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
-      - run: npm install
-      - run: npm run build:mac
-      - uses: actions/upload-artifact@v4
+          node-version: 22
+
+      - name: Locate project folder and install dependencies
+        id: locate
+        run: |
+          PKG_PATH=$(find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$PKG_PATH" ]; then
+            echo "ERROR: package.json not found in repository!"
+            exit 1
+          fi
+          APP_DIR=$(dirname "$PKG_PATH")
+          echo "app_dir=$APP_DIR" >> "$GITHUB_OUTPUT"
+          echo "Using project directory: $APP_DIR"
+          cd "$APP_DIR"
+          if [ -f icon.png ]; then
+            W=$(sips -g pixelWidth icon.png 2>/dev/null | awk '/pixelWidth/{print $2}')
+            if [ -n "$W" ] && [ "$W" -lt 512 ]; then
+              sips -z 512 512 icon.png --out icon.png || true
+            fi
+          fi
+          npm install
+
+      - name: Build macOS App (.zip for Apple Silicon and Intel)
+        working-directory: ${{ steps.locate.outputs.app_dir }}
+        run: |
+          npx electron-builder --mac zip --arm64 --x64 --config.mac.extendInfo.LSUIElement=true
+
+      - name: Upload macOS builds
+        uses: actions/upload-artifact@v7
         with:
           name: Puppy-Companion-macOS
-          path: dist/*.dmg
+          path: ${{ steps.locate.outputs.app_dir }}/dist/*.zip

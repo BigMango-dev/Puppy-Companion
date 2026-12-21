@@ -14,6 +14,14 @@ let settleTimer = null;
 // Prevent multiple instances
 if (!app.requestSingleInstanceLock()) {
   app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (win && !win.isDestroyed()) {
+      positionWindow();
+      win.showInactive();
+      win.setAlwaysOnTop(true, 'screen-saver');
+    }
+  });
 }
 
 function toPhysRect(targetWin, dipRect) {
@@ -237,8 +245,15 @@ function createTray() {
   tray = new Tray(trayIcon);
   tray.setToolTip('Puppy Companion');
 
+  function getLoginExecPath() {
+    // For electron-builder portable .exe, process.execPath points to a temporary unpacked folder in %TEMP%.
+    // Always register the real portable .exe path so updating the file updates Windows Startup too.
+    return (!isMac && process.env.PORTABLE_EXECUTABLE_FILE) ? process.env.PORTABLE_EXECUTABLE_FILE : process.execPath;
+  }
+
   rebuildTrayMenu = () => {
-    const loginSettings = app.getLoginItemSettings();
+    const loginPath = getLoginExecPath();
+    const loginSettings = app.getLoginItemSettings({ path: loginPath });
     const isVisible = win && !win.isDestroyed() ? win.isVisible() : false;
     const contextMenu = Menu.buildFromTemplate([
       {
@@ -287,7 +302,15 @@ function createTray() {
         type: 'checkbox',
         checked: !!loginSettings.openAtLogin,
         click: (item) => {
-          app.setLoginItemSettings({ openAtLogin: item.checked });
+          const targetPath = getLoginExecPath();
+          if (item.checked) {
+            app.setLoginItemSettings({ openAtLogin: true, path: targetPath });
+          } else {
+            app.setLoginItemSettings({ openAtLogin: false, path: targetPath });
+            if (targetPath !== process.execPath) {
+              app.setLoginItemSettings({ openAtLogin: false });
+            }
+          }
           rebuildTrayMenu();
         }
       },

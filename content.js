@@ -2918,7 +2918,7 @@
     d.W = 86; d.H = 54; d.x = opt.x || 60; d.y = 0; d.vx = 0; d.vy = 0; d.face = 1; d.tilt = 0; d.omega = 0; d.sx = 1; d.sy = 1; d.peakY = 0;
     d.cls = ''; d.until = 0; d.goal = null; d.goalY = null; d.speed = 0; d.onArrive = null; d.hold = false; d.offOk = false;
     d.follow = false; d.followEnd = 0; d.petting = false; d.tugging = false; d.dangling = false;
-    d.flying = false; d.suitBusy = false; d.swinging = null; d.scaleMult = 1; d.targetScale = 1; d.dpiScale = 1; d.antMode = 'normal'; d.altForm = false;
+    d.flying = false; d.suitBusy = false; d.swinging = null; d.fighting = null; d.fightSession = null; d.scaleMult = 1; d.targetScale = 1; d.dpiScale = 1; d.antMode = 'normal'; d.altForm = false;
     d.extra = {}; d.mouth = ''; d.hat = ''; d.body = ''; d.collar = ''; d.eyes = ''; d.hero = '';
     d.bub = el('span', { cls: 'bubble' });
     d.hearts = el('span', { cls: 'hearts' });
@@ -4980,6 +4980,7 @@
   function fantasticFourAssemble() {
     if (!dog || !isVisibleHere() || assembleBusy) return;
     assembleBusy = true;
+    dogs.forEach(cancelPlayFight);
     setMenuOpen(false);
 
     // Ensure at least 4 pets (1 main + 3 friends) for the Fantastic Four!
@@ -7119,6 +7120,7 @@
   function ben10Assemble() {
     if (!dog || !isVisibleHere() || assembleBusy) return;
     assembleBusy = true;
+    dogs.forEach(cancelPlayFight);
     setMenuOpen(false);
 
     ensureFriendsArray();
@@ -7299,7 +7301,7 @@
 
   function optimusPower(d, isIntro) {
     if (!d || !isVisibleHere() || d.tfpBusy) return;
-    d.hero = 'optimus'; d.altForm = false; d.paint();
+    d.hero = 'optimus'; d.paint();
     d.tfpBusy = true; d.suitBusy = true; d.follow = false; d.goal = null; d.goalY = null; d.flying = false; d.hold = true;
     d.y = 0; d.vy = 0; d.vx = 0;
     d.flag('power-glow', true);
@@ -7409,9 +7411,6 @@
     shockwave(cx, cy, '#facc15', 145);
     sound('powerup');
 
-    var wasAltBee = !!d.altForm;
-    d.altForm = true; d.flag('tfp-shifting', true); d.paint(); sound('transform');
-    setTimeout(function () { if (d) d.flag('tfp-shifting', false); }, 280);
     var dest = Math.max(36, Math.min(W() - d.W - 36, d.x + dir * Math.min(380, W() * 0.42)));
     var driftInt = setInterval(function () {
       if (d) spawnTrail(d.centerX(), H() - 10, Math.random() < 0.65 ? '#facc15' : '#18181b');
@@ -7423,8 +7422,6 @@
         if (d) { d.tfpBusy = false; d.flag('power-glow', false); }
         return;
       }
-      d.altForm = wasAltBee; d.flag('tfp-shifting', true); d.paint(); sound('transform');
-      setTimeout(function () { if (d) d.flag('tfp-shifting', false); }, 280);
       d.once('spin'); d.hop(340); updateHeroBadge();
       var fDir = d.x > W() / 2 ? -1 : 1;
       d.face = fDir;
@@ -7460,7 +7457,7 @@
   // --- TFP #3: ARCEE — ACROBATIC ENERGON BLADE DUAL-DASH! ---
   function arceePower(d, isIntro) {
     if (!d || !isVisibleHere() || d.tfpBusy) return;
-    d.hero = 'arcee'; d.altForm = false; d.paint();
+    d.hero = 'arcee'; d.paint();
     d.tfpBusy = true; d.flag('power-glow', true);
 
     var dir = (d.x > W() * 0.68) ? -1 : (d.x < W() * 0.32) ? 1 : d.face;
@@ -7504,7 +7501,7 @@
   // --- TFP #4: BULKHEAD — WRECK 'N' RULE GIANT CHAINED WRECKING BALL SLAM! ---
   function bulkheadPower(d, isIntro) {
     if (!d || !isVisibleHere() || d.tfpBusy) return;
-    d.hero = 'bulkhead'; d.altForm = false; d.paint();
+    d.hero = 'bulkhead'; d.paint();
     d.tfpBusy = true; d.suitBusy = true; d.follow = false; d.goal = null; d.goalY = null; d.flying = false; d.hold = true;
     d.y = 0; d.vy = 0; d.vx = 0;
     d.set('bow'); d.flag('power-glow', true);
@@ -7647,9 +7644,7 @@
   // --- TFP #6: STARSCREAM — SEEKER JET SWOOP + TWIN NULL-RAY MISSILES! ---
   function starscreamPower(d, isIntro) {
     if (!d || !isVisibleHere() || d.tfpBusy) return;
-    var wasAltSS = !!d.altForm;
-    d.hero = 'starscream'; d.altForm = true; d.flag('tfp-shifting', true); d.paint(); sound('transform');
-    setTimeout(function () { if (d) d.flag('tfp-shifting', false); }, 300);
+    d.hero = 'starscream'; d.paint();
     d.tfpBusy = true; d.suitBusy = true; d.follow = false; d.goal = null; d.goalY = null; d.flying = true; d.hold = true;
     d.flag('power-glow', true); updateHeroBadge();
 
@@ -7729,7 +7724,7 @@
         }
         requestAnimationFrame(animStarscream);
       } else {
-        d.tilt = 0; d.altForm = wasAltSS; d.tfpBusy = false; d.suitBusy = false; d.hold = false;
+        d.tilt = 0; d.tfpBusy = false; d.suitBusy = false; d.hold = false;
         d.paint(); updateHeroBadge();
         d.until = performance.now() + 900;
         setTimeout(function () { if (d) d.flag('power-glow', false); }, 500);
@@ -7814,6 +7809,7 @@
   function transformersAssemble() {
     if (!dog || !isVisibleHere() || assembleBusy) return;
     assembleBusy = true;
+    dogs.forEach(cancelPlayFight);
     setMenuOpen(false);
 
     ensureFriendsArray();
@@ -7948,6 +7944,7 @@
   }
 
   function triggerSuperPower(d) {
+    cancelPlayFight(d);
     var target = d || activeDog();
     if (!target || !isVisibleHere() || target.suitBusy) return;
     var out = getCfg(target.cfgIdx).outfit;
@@ -8019,6 +8016,7 @@
   function avengersAssemble() {
     if (!dog || !isVisibleHere() || assembleBusy) return;
     assembleBusy = true;
+    dogs.forEach(cancelPlayFight);
     setMenuOpen(false);
 
     // If no friends are currently active, automatically call 3 Avengers friends to join!
@@ -8109,6 +8107,7 @@
   function justiceLeagueAssemble() {
     if (!dog || !isVisibleHere() || assembleBusy) return;
     assembleBusy = true;
+    dogs.forEach(cancelPlayFight);
     setMenuOpen(false);
 
     ensureFriendsArray();
@@ -8202,6 +8201,7 @@
   function villainsAssemble() {
     if (!dog || !isVisibleHere() || assembleBusy) return;
     assembleBusy = true;
+    dogs.forEach(cancelPlayFight);
     setMenuOpen(false);
 
     // If no friends are currently active, automatically call 3 friends to form a villain squad!
@@ -8301,7 +8301,7 @@
 
   // ---------- Ball & Treats (Full Physics + Upward Off-Screen Sky Tracker) ----------
   var AUTO_BALL_IDLE_MS = 15 * 60000;
-  var ball = { x: 68, y: 0, vx: 0, vy: 0, rot: 0, omega: 0, sx: 1, sy: 1, peakY: 0, mode: 'rest', fetchToken: 0, fetchTimer: 0, fetcher: null, fetchHome: 68, thrownAt: 0, restSince: 0, hitCd: 0, autoApproach: false, autoApproachAt: 0, nextAutoAt: 0 };
+  var ball = { x: 68, y: 0, vx: 0, vy: 0, rot: 0, omega: 0, sx: 1, sy: 1, peakY: 0, mode: 'rest', fetchToken: 0, fetchTimer: 0, fetcher: null, chasers: [], fetchHome: 68, thrownAt: 0, restSince: 0, hitCd: 0, autoApproach: false, autoApproachAt: 0, nextAutoAt: 0 };
   var ballSkyBadge = el('div', { cls: 'pupSkyBadge ball' });
   fx.appendChild(ballSkyBadge);
   var items = [];
@@ -8339,9 +8339,30 @@
     }
   }
 
+  function isChasingBall(d) {
+    return !!(d && (d === ball.fetcher || (ball.chasers && ball.chasers.indexOf(d) >= 0)));
+  }
+
+  function removeBallChaser(d) {
+    if (!d) return;
+    if (ball.chasers && ball.chasers.length) {
+      var idx = ball.chasers.indexOf(d);
+      if (idx >= 0) ball.chasers.splice(idx, 1);
+    }
+    if (ball.fetcher === d) {
+      if (ball.mode === 'carried' || ball.autoApproach || !ball.chasers || !ball.chasers.length) {
+        abandonBall();
+      } else {
+        ball.fetcher = ball.chasers[0] || null;
+      }
+    }
+  }
+
   function abandonBall(msg) {
     clearTimeout(ball.fetchTimer); ball.fetchTimer = 0; ball.fetchToken++;
     var fd = ball.fetcher || dog;
+    var allChasers = (ball.chasers || []).slice();
+    if (fd && allChasers.indexOf(fd) < 0) allChasers.push(fd);
     if (ball.mode === 'carried') {
       ball.mode = 'rest'; toy.classList.remove('carried');
       if (fd) {
@@ -8350,11 +8371,14 @@
         ball.y = 0; placeToy();
       }
     }
-    if (fd && !fd.dangling && !fd.tugging) {
-      fd.goal = null; fd.goalY = null; fd.onArrive = null; fd.hold = false; fd.until = 0;
-      if (msg) fd.say(msg, 1800);
-    }
+    allChasers.forEach(function (ch) {
+      if (ch && !ch.dangling && !ch.tugging) {
+        ch.goal = null; ch.goalY = null; ch.onArrive = null; ch.hold = false; ch.until = 0;
+        if (ch === fd && msg) ch.say(msg, 1800);
+      }
+    });
     ball.fetcher = null;
+    ball.chasers = [];
     ball.autoApproach = false;
     ball.autoApproachAt = 0;
     ball.restSince = 0;
@@ -8370,14 +8394,30 @@
   function completeBallCatch(fd, token, homeX, wasMidAir) {
     if (!fd || ball.fetchToken !== token || ball.mode === 'carried' || ball.mode === 'held') return;
     clearTimeout(ball.fetchTimer); ball.fetchTimer = 0; ball.restSince = 0;
+    var losers = (ball.chasers || []).filter(function (o) { return o && o !== fd; });
+    var hadRace = losers.length > 0;
+    ball.fetcher = fd;
+    ball.chasers = [];
     ball.mode = 'carried'; ball.vx = 0; ball.vy = 0; ball.omega = 0; ball.peakY = 0;
     toy.classList.add('carried');
     fd.carrying = true; fd.mouth = 'ball'; fd.paint();
     var dropX = Math.max(16, Math.min(W() - fd.W - 16, (homeX === undefined ? fd.x : homeX) - fd.W / 2));
 
+    // Other racers react to losing the sprint!
+    losers.forEach(function (loser, li) {
+      if (!loser || loser.dangling || loser.tugging || loser.suitBusy) return;
+      loser.goal = null; loser.goalY = null; loser.onArrive = null; loser.hold = false; loser.tilt = 0;
+      if (loser.flying && !canPetFly(loser)) { loser.flying = false; loser.y = 0; }
+      loser.face = fd.centerX() >= loser.centerX() ? 1 : -1;
+      loser.act(li % 2 === 0 ? 'sit' : 'bow', rnd(1100, 1700));
+      if (li < 2) {
+        loser.say(pick(['Hey, my turn! 😤', 'So close!! 🎾', 'Next time! 🐾', 'No fair! 😜', 'Rematch!! 💥']), 1600);
+      }
+    });
+
     function dropOffBall() {
       if (ball.fetchToken !== token) return;
-      clearTimeout(ball.fetchTimer); ball.fetchTimer = 0; ball.fetcher = null; ball.restSince = 0;
+      clearTimeout(ball.fetchTimer); ball.fetchTimer = 0; ball.fetcher = null; ball.chasers = []; ball.restSince = 0;
       fd.carrying = false; fd.mouth = fd.baseMouth || ''; toy.classList.remove('carried');
       fd.tilt = 0;
       if (fd.flying) {
@@ -8388,7 +8428,7 @@
       ball.y = 0; ball.mode = 'rest'; placeToy();
       if (P.autoBall) ball.nextAutoAt = performance.now() + AUTO_BALL_IDLE_MS;
       fd.act('sit look', 1800);
-      fd.say(wasMidAir ? 'Sky catch! Again! 🎾' : 'Again!');
+      fd.say(wasMidAir ? 'Sky catch! Again! 🎾' : (hadRace ? 'I won! Again! 🏆🎾' : 'Again!'));
       fd.love(2); P.happy = Math.min(100, P.happy + 6); played(2);
     }
 
@@ -8396,55 +8436,306 @@
       if (wasMidAir) {
         shockwave(fd.centerX(), fd.screenCenterY(), '#38bdf8', 115);
         sparkBurst(fd.centerX(), fd.screenCenterY(), ['#fde047', '#38bdf8', '#ffffff'], 18, 85);
-        fd.say('Mid-air catch!! 🎾✨', 1700);
+        fd.say(hadRace ? 'Sky catch! First!! 🏆🎾' : 'Mid-air catch!! 🎾✨', 1700);
+        sound('chime');
+      } else if (hadRace) {
+        fd.say(pick(['Got it first! 🏆🎾', 'I win!! 🎾', 'Mine!! 🏆']), 1600);
         sound('chime');
       }
       fd.flying = true;
       fd.flyTo(dropX, 0, 250, dropOffBall);
     } else {
+      if (hadRace) {
+        fd.say(pick(['Got it first! 🏆🎾', 'I win!! 🎾', 'Mine!! 🏆']), 1600);
+        fd.hop(260);
+        sound('chime');
+      }
       fd.goTo(dropX, 230, dropOffBall);
     }
   }
 
   function chaseBall(fd, homeX, isAuto) {
-    if (!fd || P.focusMode === 'focus') { start(); return; }
+    if (P.focusMode === 'focus') { start(); return; }
+    var racers = [];
+    if (dogs.length > 1) {
+      dogs.forEach(function (dd) {
+        if (!dd || dd.dangling || dd.tugging || dd.suitBusy || dd.swinging || dd.thrown || dd.carrying) return;
+        cancelPlayFight(dd);
+        racers.push(dd);
+      });
+    }
+    if (!racers.length && fd && !fd.dangling && !fd.tugging && !fd.suitBusy) {
+      cancelPlayFight(fd);
+      racers.push(fd);
+    }
+    if (!racers.length) { start(); return; }
+
     var token = ++ball.fetchToken;
-    ball.fetcher = fd;
+    ball.chasers = racers;
+    ball.fetcher = (fd && racers.indexOf(fd) >= 0) ? fd : racers[0];
     ball.autoApproach = false;
     ball.autoApproachAt = 0;
     ball.fetchHome = homeX;
     ball.restSince = 0;
     clearTimeout(ball.fetchTimer); ball.fetchTimer = 0;
 
-    fd.follow = false; fd.petting = false; fd.suitBusy = false;
-    var aerial = canPetFly(fd);
-    if (aerial) {
-      fd.flying = true;
-      if (!isAuto) fd.say(ball.vy > 1150 ? 'Sky catch incoming!! 🚀🎾' : 'Aerial fetch!! ✈️🎾', 1900);
-      sound(spMetaOf(fd.species).snd);
-      var chaseSpd = Math.max(430, Math.min(640, Math.hypot(ball.vx, ball.vy) * 0.55 + 340));
-      fd.flyTo(
-        function () { return Math.max(0, Math.min(W() - fd.W, ball.x - fd.W / 2)); },
-        function () { return Math.max(0, Math.min(H() - fd.H - 12 - floorOffsetAt(ball.x), ball.y)); },
-        chaseSpd,
-        function fetchFly() {
+    var isRace = racers.length > 1;
+    var raceLines = ['Mine!! 🎾', 'Race ya!! 🏃', 'I got it!! 🎾', 'First!! ⚡', 'Outta my way! 🐾'];
+    var flyRaceLines = ['Aerial race!! ✈️🎾', 'Sky catch is MINE!! 🚀🎾', 'First in the sky!! ⚡🎾'];
+
+    racers.forEach(function (r, ri) {
+      r.follow = false; r.petting = false; r.suitBusy = false;
+      var aerial = canPetFly(r);
+      var spdBoost = isRace ? rnd(0.92, 1.16) : 1;
+      if (aerial) {
+        r.flying = true;
+        if (!isAuto || isRace) {
+          if (ri === 0) r.say(isRace ? pick(flyRaceLines) : (ball.vy > 1150 ? 'Sky catch incoming!! 🚀🎾' : 'Aerial fetch!! ✈️🎾'), 1800);
+          else if (ri < 3) r.say(pick(flyRaceLines), 1600);
+        }
+        if (ri === 0) sound(spMetaOf(r.species).snd);
+        var chaseSpd = Math.max(430, Math.min(660, (Math.hypot(ball.vx, ball.vy) * 0.55 + 340) * spdBoost));
+        r.flyTo(
+          function () { return Math.max(0, Math.min(W() - r.W, ball.x - r.W / 2)); },
+          function () { return Math.max(0, Math.min(H() - r.H - 12 - floorOffsetAt(ball.x), ball.y)); },
+          chaseSpd,
+          function fetchFly() {
+            if (ball.fetchToken !== token) return;
+            if (ball.mode === 'held') { abandonBall('Hey, throw it!'); return; }
+            if (ball.mode === 'rest') { completeBallCatch(r, token, homeX, false); }
+          }
+        );
+      } else {
+        r.flying = false; r.goalY = null; r.tilt = 0;
+        if (!isAuto || isRace) {
+          if (ri === 0) r.say(isRace ? pick(raceLines) : (ball.vy > 1150 ? 'Whoa! High ball!! ☁️🎾' : 'Ball!!'), 1700);
+          else if (ri < 3) r.say(pick(raceLines), 1500);
+        }
+        if (ri === 0) sound(spMetaOf(r.species).snd);
+        var baseSpd = r.species === 'tortoise' && !r.hero ? 245 : 325;
+        var runSpd = baseSpd * spdBoost;
+        r.goTo(function () { return Math.max(0, Math.min(W() - r.W, ball.x - r.W / 2)); }, runSpd, function fetchIt() {
           if (ball.fetchToken !== token) return;
           if (ball.mode === 'held') { abandonBall('Hey, throw it!'); return; }
-          if (ball.mode === 'rest') { completeBallCatch(fd, token, homeX, false); }
-        }
-      );
-    } else {
-      fd.flying = false; fd.goalY = null; fd.tilt = 0;
-      if (!isAuto) fd.say(ball.vy > 1150 ? 'Whoa! High ball!! ☁️🎾' : 'Ball!!');
-      sound(spMetaOf(fd.species).snd);
-      var runSpd = fd.species === 'tortoise' && !fd.hero ? 240 : 320;
-      fd.goTo(function () { return Math.max(0, Math.min(W() - fd.W, ball.x - fd.W / 2)); }, runSpd, function fetchIt() {
-        if (ball.fetchToken !== token) return;
-        if (ball.mode === 'held') { abandonBall('Hey, throw it!'); return; }
-        if (ball.mode === 'rest') { completeBallCatch(fd, token, homeX, false); }
-      });
-    }
+          if (ball.mode === 'rest') { completeBallCatch(r, token, homeX, false); }
+        }, isRace ? 'run zoom' : 'run');
+      }
+    });
     start();
+  }
+
+  // ---------- Multi-Pet Play Together (Play-Fighting / Hitting + Tag Chase!) ----------
+  var nextSocialPlayAt = 0;
+
+  function cancelPlayFight(d) {
+    if (!d || !d.fightSession) return;
+    var sess = d.fightSession;
+    sess.active = false;
+    if (sess.timers) {
+      sess.timers.forEach(function (tid) { clearTimeout(tid); });
+      sess.timers = [];
+    }
+    [sess.a, sess.b].forEach(function (p) {
+      if (!p) return;
+      p.fighting = null;
+      p.fightSession = null;
+      if (!p.dangling && !p.tugging && !p.suitBusy) {
+        p.goal = null; p.goalY = null; p.onArrive = null; p.hold = false; p.until = 0; p.tilt = 0;
+      }
+    });
+  }
+
+  function isPetFreeForSocial(dd) {
+    return !!(dd && !dd.dangling && !dd.tugging && !dd.petting && !dd.follow && !dd.suitBusy && !dd.swinging && !dd.thrown && !dd.carrying && !dd.fighting && !isChasingBall(dd));
+  }
+
+  function startPlayFight(a, b) {
+    if (!a || !b || a === b || !isVisibleHere() || reduced || isCalmHere() || P.focusMode === 'focus' || assembleBusy || laserOn) return false;
+    if (!isPetFreeForSocial(a) || !isPetFreeForSocial(b)) return false;
+
+    var sess = { a: a, b: b, active: true, timers: [] };
+    a.fightSession = sess; b.fightSession = sess;
+    a.fighting = b; b.fighting = a;
+    a.follow = false; b.follow = false; a.petting = false; b.petting = false;
+    a.hold = true; b.hold = true;
+
+    function sched(fn, ms) {
+      var tid = setTimeout(function () {
+        if (!sess.active) return;
+        if (dogs.indexOf(a) < 0 || dogs.indexOf(b) < 0) { cancelPlayFight(a); return; }
+        fn();
+      }, ms);
+      sess.timers.push(tid);
+      return tid;
+    }
+
+    var leftPet = a.x <= b.x ? a : b;
+    var rightPet = leftPet === a ? b : a;
+    var meetX = Math.max(100, Math.min(W() - 100, (a.centerX() + b.centerX()) / 2));
+    var gap = Math.max(34, (leftPet.W + rightPet.W) * 0.36);
+    var lx = Math.max(12, Math.min(W() - leftPet.W - gap - 12, meetX - gap - leftPet.W / 2));
+    var rx = Math.max(lx + leftPet.W * 0.65, Math.min(W() - rightPet.W - 12, meetX + gap - rightPet.W / 2));
+
+    a.say(pick(['Hey! Wanna spar? 🥊', 'Fight me! 💥', 'Come at me! 🐾', 'Play fight!! 🥊']), 1500);
+    sched(function () {
+      b.say(pick(['Bring it!! 😤', 'Oh it’s ON! 🥊', 'You’re on! 🐾', 'Try me!! 💥']), 1500);
+    }, 260);
+
+    var clashStarted = false;
+    var arrived = 0;
+    function beginClash() {
+      if (clashStarted || !sess.active) return;
+      clashStarted = true;
+      [a, b].forEach(function (p) {
+        p.goal = null; p.goalY = null; p.onArrive = null; p.flying = false; p.y = 0; p.tilt = 0; p.hold = true;
+      });
+      var rounds = Math.floor(rnd(3, 6));
+      var anyHero = !!(a.hero || b.hero);
+      for (var ri = 0; ri < rounds; ri++) {
+        (function (rIdx) {
+          sched(function () {
+            var att = (rIdx % 2 === 0) ? a : b;
+            var def = (att === a) ? b : a;
+            var dir = def.centerX() >= att.centerX() ? 1 : -1;
+            att.face = dir; def.face = -dir;
+
+            // Lunge forward & smack!
+            var lungeX = Math.max(8, Math.min(W() - att.W - 8, def.x - dir * (att.W * 0.56)));
+            att.x = lungeX;
+            att.sx = 1.26; att.sy = 0.8;
+            att.hop(240);
+            att.set(rIdx % 2 === 0 ? 'bow' : 'dig');
+
+            var ix = (att.centerX() + def.centerX()) / 2;
+            var iy = Math.min(att.screenCenterY(), def.screenCenterY());
+
+            // Knockback & squash on hit!
+            def.vx = dir * rnd(185, 295);
+            def.vy = rnd(195, 290);
+            def.sx = 0.78; def.sy = 1.26;
+            def.tilt = dir * 18;
+            if (rIdx === rounds - 1) def.once(Math.random() < 0.5 ? 'roll' : 'spin');
+
+            sound(anyHero ? pick(['clang', 'snikt', 'smash']) : pick(['crunch', 'squeak', spMetaOf(att.species).snd]));
+            sparkBurst(ix, iy, anyHero ? ['#facc15', '#38bdf8', '#ef4444', '#ffffff'] : ['#facc15', '#fb923c', '#ffffff'], 15, 75);
+            shockwave(ix, iy, anyHero ? '#facc15' : '#fb923c', 82);
+            if (rIdx === rounds - 1 || (anyHero && rIdx === 0)) {
+              comicPop(pick(['BONK!', 'POW!', 'WHACK!', 'BAM!', 'BOOP!']), ix, Math.max(60, iy - 46), '#fde047', '#9a3412');
+            }
+            att.say(pick(['Bonk! 🐾', 'Pow! 💥', 'Boop! 🥊', 'Take that! 😜', 'Whack! 💥']), 1050);
+            sched(function () {
+              def.say(pick(['Hey!! 😤', 'Oof! 💫', 'My turn! 🥊', 'Ow! 🐾', 'Haha! 💥']), 1050);
+            }, 130);
+          }, rIdx * 500);
+        })(ri);
+      }
+
+      // Finish & make up with hearts!
+      sched(function () {
+        a.face = b.centerX() >= a.centerX() ? 1 : -1;
+        b.face = -a.face;
+        a.love(2); b.love(2);
+        a.say(pick(['Haha truce! ♥', 'Good match! 🐾', 'Besties! ♥']), 1800);
+        sched(function () {
+          b.say(pick(['Rematch later! 😄', 'Haha GG! ♥', 'Friends! 🐾']), 1800);
+        }, 220);
+        a.fighting = null; b.fighting = null;
+        a.fightSession = null; b.fightSession = null;
+        sess.active = false;
+        a.act('sit', 1400); b.act('sit', 1400);
+        played(1);
+      }, rounds * 500 + 480);
+    }
+
+    function onReachMeet() {
+      arrived++;
+      if (arrived >= 2) beginClash();
+    }
+
+    if (leftPet.flying) leftPet.flyTo(lx, 0, 320, onReachMeet);
+    else leftPet.goTo(lx, rnd(280, 340), onReachMeet, 'run zoom');
+
+    if (rightPet.flying) rightPet.flyTo(rx, 0, 320, onReachMeet);
+    else rightPet.goTo(rx, rnd(280, 340), onReachMeet, 'run zoom');
+
+    sched(beginClash, 2600);
+    start();
+    return true;
+  }
+
+  function startPlayTag(chaser, runner) {
+    if (!chaser || !runner || chaser === runner || !isVisibleHere() || reduced || isCalmHere() || P.focusMode === 'focus' || assembleBusy || laserOn) return false;
+    if (!isPetFreeForSocial(chaser) || !isPetFreeForSocial(runner)) return false;
+
+    var sess = { a: chaser, b: runner, active: true, timers: [] };
+    chaser.fightSession = sess; runner.fightSession = sess;
+    chaser.fighting = runner; runner.fighting = chaser;
+    chaser.follow = false; runner.follow = false; chaser.petting = false; runner.petting = false;
+    chaser.flying = false; runner.flying = false; chaser.y = 0; runner.y = 0;
+
+    function sched(fn, ms) {
+      var tid = setTimeout(function () {
+        if (!sess.active) return;
+        if (dogs.indexOf(chaser) < 0 || dogs.indexOf(runner) < 0) { cancelPlayFight(chaser); return; }
+        fn();
+      }, ms);
+      sess.timers.push(tid);
+    }
+
+    var farX = runner.x < W() * 0.5 ? rnd(W() * 0.62, Math.max(W() * 0.68, W() - runner.W - 36)) : rnd(36, Math.max(70, W() * 0.32));
+    runner.say(pick(['Catch me!! 😜', 'Can’t catch me! 🏃', 'Race!! 🐾']), 1800);
+    chaser.say(pick(['Tag! You’re it! 🏃', 'Wait up!! 🐾', 'Gonna getcha! 😜']), 1800);
+    sound(spMetaOf(chaser.species).snd);
+
+    runner.goTo(farX, 340, function () {
+      if (!sess.active) return;
+      runner.face = chaser.centerX() >= runner.centerX() ? 1 : -1;
+      runner.hop(300);
+    }, 'run zoom');
+
+    var tagged = false;
+    function finishTag() {
+      if (tagged || !sess.active) return;
+      tagged = true;
+      var ix = (chaser.centerX() + runner.centerX()) / 2;
+      var iy = runner.screenCenterY();
+      sparkBurst(ix, iy, ['#fde047', '#38bdf8', '#ffffff'], 12, 60);
+      sound('squeak');
+      runner.hop(320); chaser.hop(280);
+      chaser.say('Tag!! Boop! 🐾', 1500);
+      runner.say('Haha got me! ♥', 1500);
+      chaser.love(2); runner.love(2);
+      chaser.fighting = null; runner.fighting = null;
+      chaser.fightSession = null; runner.fightSession = null;
+      sess.active = false;
+      chaser.act('bow', 1000); runner.act('bow', 1000);
+      played(1);
+    }
+
+    chaser.goTo(function () { return Math.max(0, Math.min(W() - chaser.W, runner.x)); }, 370, function () {
+      if (Math.abs(chaser.centerX() - runner.centerX()) < Math.max(54, (chaser.W + runner.W) * 0.55)) finishTag();
+    }, 'run zoom');
+
+    sched(finishTag, 2600);
+    start();
+    return true;
+  }
+
+  function triggerPlayFightNow() {
+    if (dogs.length < 2) {
+      var adOnly = activeDog();
+      if (adOnly) adOnly.say('Add a friend (+) to play together! 🐾', 2200);
+      return;
+    }
+    var a = activeDog() || dogs[0];
+    var others = dogs.filter(function (dd) { return dd && dd !== a; });
+    if (!others.length) return;
+    var b = pick(others);
+    cancelPlayFight(a); cancelPlayFight(b);
+    removeBallChaser(a); removeBallChaser(b);
+    a.suitBusy = false; b.suitBusy = false; a.hold = false; b.hold = false; a.thrown = false; b.thrown = false;
+    startPlayFight(a, b);
+    nextSocialPlayAt = performance.now() + rnd(18000, 30000);
   }
 
   function kickAutoBall(pd, token) {
@@ -8519,6 +8810,7 @@
     save(); dressUpAll(false); updateFocusBadge();
     dogs.forEach(function (dd) {
       if (P.focusMode === 'focus') {
+        cancelPlayFight(dd); removeBallChaser(dd);
         dd.follow = false; dd.goal = null; dd.goalY = null; dd.flying = false; dd.y = 0;
         dd.act('nap', 10000);
         if (dd.main) dd.say('Focus time! 25m 📚', 2400);
@@ -8588,7 +8880,7 @@
 
   // ---------- idle life (supports ALL pets + flying heroes/villains!) ----------
   function brain(d) {
-    if (d.suitBusy || d.swinging || assembleBusy) return;
+    if (d.suitBusy || d.swinging || d.fighting || isChasingBall(d) || assembleBusy) return;
     if (d.main && playEvent(d)) return;
     var w = W(), h = hourNow(), calm = isCalmHere(), happy = P.happy;
     d.goal = null; d.goalY = null; d.hold = false; d.offOk = false;
@@ -8623,12 +8915,6 @@
         }
         return;
       }
-    }
-
-    // Autonomous occasional vehicle/plane transform for Transformers: Prime characters
-    if (d.hero && SUPER_OUTFITS[d.hero] && SUPER_OUTFITS[d.hero].tfp && !d.altForm && !calm && !reduced && Math.random() < 0.14) {
-      toggleTransform(d, true, false);
-      return;
     }
 
     // FLYING HEROES & VILLAINS — Slow, graceful scenic cruise across the screen!
@@ -8752,7 +9038,8 @@
         for (var bi = 0; bi < dogs.length; bi++) {
           var pd = dogs[bi];
           if (!pd || pd.dangling || pd.suitBusy) continue;
-          if (pd === ball.fetcher) {
+          var pdChasing = isChasingBall(pd);
+          if (pdChasing) {
             if (pd.flying && (now - (ball.thrownAt || 0)) > 200) continue;
             if (!pd.flying && ball.y < 18 && Math.abs(ball.vy) < 140 && Math.abs(ball.vx) < 180) continue;
           }
@@ -8777,7 +9064,7 @@
             if (!pd.flying && !pd.swinging) {
               pd.sx = 1.16; pd.sy = 0.86;
               if (Math.abs(ball.vy) > 380) {
-                if (pd !== ball.fetcher) pd.vx = (pd.vx || 0) - nx * 160;
+                if (!pdChasing) pd.vx = (pd.vx || 0) - nx * 160;
                 if (pd.y === 0) pd.vy = Math.max(pd.vy, 230);
                 pd.say(pick(['Bonk! 🎾', 'Boop!', 'Boink! 🎾', 'Heads up!']), 1100);
               }
@@ -8835,12 +9122,12 @@
     if (bf) { bf.t += dt; bf.x += bf.v * dt; bf.el.style.transform = 'translate(' + bf.x.toFixed(1) + 'px,' + (H() - 110 + Math.sin(bf.t * 3) * 30).toFixed(1) + 'px)'; if (bf.x < -40 || bf.x > w + 40) { bf.el.remove(); bf = null; } }
     if (bird) { bird.x += bird.v * dt; bird.el.style.transform = 'translate(' + bird.x.toFixed(1) + 'px,' + (H() - 160 + Math.sin(bird.x / 40) * 8).toFixed(1) + 'px)' + (bird.v < 0 ? ' scaleX(-1)' : ''); if (bird.x < -40 || bird.x > w + 40) { bird.el.remove(); bird = null; } }
     if (P.autoBall && !reduced && !isCalmHere() && P.focusMode !== 'focus' && !assembleBusy && !laserOn) {
-      if (ball.mode === 'rest' && !ball.fetcher) {
+      if (ball.mode === 'rest' && !ball.fetcher && (!ball.chasers || !ball.chasers.length)) {
         if (!ball.nextAutoAt) {
           ball.nextAutoAt = now + AUTO_BALL_IDLE_MS;
         } else if (now >= ball.nextAutoAt) {
           var avail = dogs.filter(function (dd) {
-            return dd && !dd.dangling && !dd.tugging && !dd.petting && !dd.follow && !dd.suitBusy && !dd.swinging && !dd.thrown && !dd.carrying;
+            return isPetFreeForSocial(dd);
           });
           if (avail.length) {
             var ad = activeDog();
@@ -8849,6 +9136,25 @@
           } else {
             ball.nextAutoAt = now + 4000;
           }
+        }
+      }
+    }
+
+    // Autonomous Multi-Pet Play Together (Play-Fighting / Hitting + Tag Chase when 2+ pets!)
+    if (dogs.length >= 2 && !reduced && !isCalmHere() && P.focusMode !== 'focus' && !assembleBusy && !laserOn && !ball.fetcher && (!ball.chasers || !ball.chasers.length)) {
+      if (!nextSocialPlayAt) {
+        nextSocialPlayAt = now + rnd(9000, 16000);
+      } else if (now >= nextSocialPlayAt) {
+        var freePets = dogs.filter(isPetFreeForSocial);
+        if (freePets.length >= 2) {
+          var pA = pick(freePets);
+          var restPets = freePets.filter(function (dd) { return dd !== pA; });
+          var pB = pick(restPets);
+          if (Math.random() < 0.65) startPlayFight(pA, pB);
+          else startPlayTag(pA, pB);
+          nextSocialPlayAt = now + rnd(18000, 32000);
+        } else {
+          nextSocialPlayAt = now + 5000;
         }
       }
     }
@@ -9150,8 +9456,8 @@
         if (Math.abs(dd) > 2) {
           d.face = dd >= 0 ? 1 : -1;
           d.x += d.face * Math.min(Math.abs(dd), d.speed * dt);
-          if (d === ball.fetcher && d.cls === 'look') d.set('run');
-        } else if (d === ball.fetcher && ball.mode === 'fly' && ball.y > 28) {
+          if (isChasingBall(d) && d.cls === 'look') d.set('run');
+        } else if (isChasingBall(d) && ball.mode === 'fly' && ball.y > 28) {
           d.set('look');
         }
         if (Math.abs(g - d.x) <= 2.5 && d.y === 0) {
@@ -9173,12 +9479,14 @@
       } else if (Math.abs(d.centerX() - ball.x) < Math.max(42, d.W * 0.54) && d.y <= 14) {
         kickAutoBall(d, ball.fetchToken);
       }
-    } else if (d === ball.fetcher && !d.dangling && !d.tugging && !d.suitBusy) {
-      if (ball.mode === 'fly') {
-        ball.restSince = 0;
-      } else if (ball.mode === 'rest') {
-        if (!ball.restSince) ball.restSince = now;
-        else if (now - ball.restSince > 18000) abandonBall('Maybe later…');
+    } else if (isChasingBall(d) && !ball.autoApproach && !d.dangling && !d.tugging && !d.suitBusy) {
+      if (d === ball.fetcher) {
+        if (ball.mode === 'fly') {
+          ball.restSince = 0;
+        } else if (ball.mode === 'rest') {
+          if (!ball.restSince) ball.restSince = now;
+          else if (now - ball.restSince > 18000) abandonBall('Maybe later…');
+        }
       }
       if (ball.mode === 'fly' || ball.mode === 'rest') {
         var elapsedThrow = now - (ball.thrownAt || 0);
@@ -9199,7 +9507,7 @@
     }
 
     if (!d.offOk) d.x = Math.max(0, Math.min(w - d.W, d.x));
-    if (!d.follow && !d.petting && !d.tugging && !d.dangling && !d.thrown && !d.hold && !d.suitBusy && d.goal === null && !d.vx && !d.vy && now >= d.until && (d.y === 0 || d.flying)) brain(d);
+    if (!d.follow && !d.petting && !d.tugging && !d.dangling && !d.thrown && !d.hold && !d.suitBusy && !d.fighting && !isChasingBall(d) && d.goal === null && !d.vx && !d.vy && now >= d.until && (d.y === 0 || d.flying)) brain(d);
     d.draw();
   }
   function start() { if (!raf && isVisibleHere() && !reduced && !document.hidden) { last = 0; raf = requestAnimationFrame(step); } }
@@ -9240,7 +9548,7 @@
     var downX = 0, downY = 0, lastClientX = 0, dragMode = '', dragHist = [], clickT = 0, clicks = 0;
     d.el.title = 'Click: select & play · 2× click: belly/power · drag sideways: tug · drag up: pick up';
     d.el.addEventListener('pointerenter', function (ev) {
-      if (ev.pointerType === 'mouse' && !d.follow && !d.tugging && !d.dangling && !d.flying && !d.hidden && !d.suitBusy) {
+      if (ev.pointerType === 'mouse' && !d.follow && !d.tugging && !d.dangling && !d.flying && !d.hidden && !d.suitBusy && !d.fighting && !isChasingBall(d)) {
         d.petting = true; d.goal = null; d.hold = false;
       }
     });
@@ -9261,12 +9569,12 @@
         if (dy < -22 && Math.abs(dy) > Math.abs(dx)) {
           dragMode = 'pickup';
           d.dangling = true; d.tugging = false; d.petting = false; d.follow = false; d.goal = null; d.goalY = null; d.hold = false;
-          if (ball.fetcher === d) abandonBall();
+          cancelPlayFight(d); removeBallChaser(d);
           d.say(pick(['Whoa!', 'Weee!', 'Put me down!']), 1400); sound('squeak');
         } else if (Math.abs(dx) > 18 && !d.flying) {
           dragMode = 'tug';
           d.tugging = true; d.dangling = false; d.petting = false; d.follow = false; d.goal = null; d.goalY = null; d.hold = false;
-          if (ball.fetcher === d) abandonBall();
+          cancelPlayFight(d); removeBallChaser(d);
           d.say('Grrr! 🐾', 1400); sound(spMetaOf(d.species).snd);
         }
       }
@@ -9306,7 +9614,7 @@
       if (now - clickT < 320) clicks++; else clicks = 1;
       clickT = now;
       if (clicks === 2) {
-        clearTimeout(d.clickWait); d.follow = false; d.petting = false;
+        clearTimeout(d.clickWait); cancelPlayFight(d); d.follow = false; d.petting = false;
         if (isSuper(d.hero)) { triggerSuperPower(d); return; }
         d.act('belly', 2600, function () { d.hop(250); }); d.love(3); d.say('Belly rub! ♥'); learn('belly'); played(1); sound('squeak');
         return;
@@ -9316,7 +9624,7 @@
         if (reduced) { d.love(2); d.say(pick(spMetaOf(d.species).calls)); return; }
         if (d.hidden) { d.hidden = false; d.offOk = false; d.say('You found me!'); d.love(3); d.hop(380); played(2); d.goTo(Math.max(0, Math.min(W() - d.W, d.x + (d.x < 0 ? 140 : -140))), 220); return; }
         if (d.extra.paw) { d.flag('paw', false); d.say('High five! ✋'); d.love(2); learn('highfive'); played(1); sound('squeak'); return; }
-        d.petting = false;
+        cancelPlayFight(d); d.petting = false;
         if (d.follow) trick(d, performance.now()); else { startFollow(d, performance.now()); played(1); }
         start();
       }, 260);
@@ -9331,6 +9639,7 @@
     // Remove extra friends
     while (dogs.length > targetTotal) {
       var rem = dogs.pop();
+      if (rem) { cancelPlayFight(rem); removeBallChaser(rem); }
       if (rem && !rem.main) rem.destroy();
     }
     // Add missing friends
@@ -9429,7 +9738,7 @@
     clearTimeout(laserT);
     if (on) {
       mouseMoved = performance.now();
-      dogs.forEach(function (dd) { dd.follow = true; dd.followEnd = performance.now() + 20000; dd.say('!!!'); });
+      dogs.forEach(function (dd) { cancelPlayFight(dd); dd.follow = true; dd.followEnd = performance.now() + 20000; dd.say('!!!'); });
       laserT = setTimeout(function () { laser(false); renderMenu(); }, 20000);
     } else {
       dogs.forEach(function (dd) { dd.follow = false; dd.act('sit', 1200); });
@@ -9747,7 +10056,7 @@
         el('button', { type: 'button', 'data-a': 'ben10assemble', cls: 'ben10assemble', text: '⌚ ULTIMATRIX!' }),
         el('button', { type: 'button', 'data-a': 'tfpassemble', cls: 'tfpassemble', text: '🤖 ROLL OUT!' })
       ]),
-      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v13)'])
+      el('div', { cls: 'small', style: { marginTop: '4px' } }, ['Keys: ', el('kbd', { text: 'A' }), ' Marvel · ', el('kbd', { text: 'L' }), ' DC · ', el('kbd', { text: 'V' }), ' Villains · ', el('kbd', { text: 'U' }), ' Ben 10 · ', el('kbd', { text: 'T' }), ' TFP · ', el('kbd', { text: 'X' }), ' Transform · ', el('kbd', { text: 'F' }), ' Power · ', el('kbd', { text: 'Alt+Space' }), ' Hide/Show (v15)'])
     ]));
 
     // Quick active costume power bar (visible even while roster sections are collapsed!)
@@ -9856,7 +10165,7 @@
       el('div', { cls: 'btns' }, tfpAutoBtns),
       el('div', { cls: 'rosterSub', text: 'Decepticons (Jets · Stealth UAV)' }),
       el('div', { cls: 'btns' }, tfpConBtns),
-      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v13)'])
+      el('div', { cls: 'small', style: { marginTop: '5px' } }, ['Press ', el('kbd', { text: 'X' }), ' to switch Vehicle/Robot · ', el('kbd', { text: 'F' }), ' or double-click for power! (v15)'])
     ]);
 
     // === ANIMAL & LOOKS (for currently selected pet!) ===
@@ -9896,6 +10205,7 @@
           title: 'When ON, your pet will run over, toss/boink the ball, and play with it by itself after 15 mins idle',
           text: P.autoBall ? '🎾 Auto Ball: ON' : '🎾 Auto Ball: OFF'
         }),
+        dogs.length >= 2 ? el('button', { type: 'button', 'data-a': 'playFight', title: 'Make two pets run together and play-fight!', text: '🥊 Play Fight' }) : null,
         el('button', { type: 'button', 'data-a': 'laser', cls: laserOn ? 'on' : '', text: '🔴 Laser' }),
         el('button', { type: 'button', 'data-a': 'party', text: '🎉 Party' }),
         el('button', { type: 'button', 'data-a': 'snack', text: '☕ Snack' }),
@@ -10080,6 +10390,7 @@
       }
       save(); renderMenu(); return;
     }
+    else if (act === 'playFight') { setMenuOpen(false); triggerPlayFightNow(); return; }
     else if (act === 'laser') laser(!laserOn);
     else if (act === 'party') { fireworks(4); dogs.forEach(function (dd) { confetti(dd.centerX(), H() - 60, 28); dd.hop(450); dd.once('spin'); dd.say('Party! 🎉'); }); }
     else if (act === 'snack') { setMenuOpen(false); snack(); return; }

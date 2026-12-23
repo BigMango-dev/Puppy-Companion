@@ -1,7 +1,13 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut } = require('electron');
+const fs = require('fs');
 const path = require('path');
 
 const isMac = process.platform === 'darwin';
+const isWin = process.platform === 'win32';
+
+if (isWin) {
+  app.setAppUserModelId('com.puppycompanion.desktop');
+}
 
 let win = null;
 let tray = null;
@@ -20,8 +26,84 @@ if (!app.requestSingleInstanceLock()) {
       positionWindow();
       win.showInactive();
       win.setAlwaysOnTop(true, 'screen-saver');
+      if (win.webContents && !win.webContents.isDestroyed()) {
+        win.webContents.send('set-animals-visible', true);
+      }
     }
   });
+}
+
+function getPrefsFile() {
+  return path.join(app.getPath('userData'), 'desktop-prefs.json');
+}
+
+function loadDesktopPrefs() {
+  try {
+    const raw = fs.readFileSync(getPrefsFile(), 'utf8');
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      return { autoStart: parsed.autoStart !== false };
+    }
+  } catch (_e) {}
+  // Default auto-start ON so Puppy Companion opens and shows automatically with the PC
+  return { autoStart: true };
+}
+
+function saveDesktopPrefs(prefs) {
+  try {
+    fs.mkdirSync(app.getPath('userData'), { recursive: true });
+    fs.writeFileSync(getPrefsFile(), JSON.stringify(prefs, null, 2), 'utf8');
+  } catch (_e) {}
+}
+
+function getLoginExecPath() {
+  // For electron-builder portable .exe, process.execPath points to a temporary unpacked folder in %TEMP%.
+  // Always register the real portable .exe path so updating or moving the file keeps Windows Startup synced.
+  if (isWin && process.env.PORTABLE_EXECUTABLE_FILE) {
+    return process.env.PORTABLE_EXECUTABLE_FILE;
+  }
+  return app.getPath('exe');
+}
+
+function applyAutoStart(enabled) {
+  const prefs = loadDesktopPrefs();
+  prefs.autoStart = !!enabled;
+  saveDesktopPrefs(prefs);
+
+  // Skip registering node_modules/electron.exe when testing via `npm start`
+  if (!app.isPackaged) return;
+
+  const targetPath = getLoginExecPath();
+  try {
+    if (enabled) {
+      if (isMac) {
+        app.setLoginItemSettings({ openAtLogin: true, openAsHidden: false });
+      } else {
+        // Remove any stale temp-folder entry first, then register the real portable .exe path
+        if (targetPath !== process.execPath) {
+          app.setLoginItemSettings({ openAtLogin: false, path: process.execPath });
+        }
+        app.setLoginItemSettings({ openAtLogin: true, enabled: true, path: targetPath });
+      }
+    } else {
+      if (isMac) {
+        app.setLoginItemSettings({ openAtLogin: false });
+      } else {
+        app.setLoginItemSettings({ openAtLogin: false, path: targetPath });
+        if (targetPath !== process.execPath) {
+          app.setLoginItemSettings({ openAtLogin: false, path: process.execPath });
+        }
+        app.setLoginItemSettings({ openAtLogin: false });
+      }
+    }
+  } catch (_e) {}
+}
+
+function syncAutoStartOnBoot() {
+  const prefs = loadDesktopPrefs();
+  if (prefs.autoStart) {
+    applyAutoStart(true);
+  }
 }
 
 function toPhysRect(targetWin, dipRect) {
@@ -206,6 +288,7 @@ function createWindow() {
     height: initDip.height,
     minWidth: 1,
     minHeight: 1,
+    show: false,
     transparent: true,
     frame: false,
     alwaysOnTop: true,
@@ -227,12 +310,27 @@ function createWindow() {
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'index.html'));
 
-  win.once('ready-to-show', positionWindow);
+  win.once('ready-to-show', () => {
+    positionWindow();
+    win.showInactive();
+    win.setAlwaysOnTop(true, 'screen-saver');
+    if (rebuildTrayMenu) rebuildTrayMenu();
+  });
   win.on('resize', sendDisplayLayout);
   win.on('move', sendDisplayLayout);
   win.webContents.on('did-finish-load', () => {
     positionWindow();
-    setTimeout(positionWindow, 260);
+    if (win && !win.isDestroyed() && !win.isVisible()) {
+      win.showInactive();
+      win.setAlwaysOnTop(true, 'screen-saver');
+    }
+    setTimeout(() => {
+      positionWindow();
+      // Always unhide pets on fresh app/PC startup so they show immediately
+      if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
+        win.webContents.send('set-animals-visible', true);
+      }
+    }, 350);
   });
 
   win.on('closed', () => { win = null; });
@@ -245,15 +343,12 @@ function createTray() {
   tray = new Tray(trayIcon);
   tray.setToolTip('Puppy Companion');
 
-  function getLoginExecPath() {
-    // For electron-builder portable .exe, process.execPath points to a temporary unpacked folder in %TEMP%.
-    // Always register the real portable .exe path so updating the file updates Windows Startup too.
-    return (!isMac && process.env.PORTABLE_EXECUTABLE_FILE) ? process.env.PORTABLE_EXECUTABLE_FILE : process.execPath;
-  }
-
   rebuildTrayMenu = () => {
     const loginPath = getLoginExecPath();
-    const loginSettings = app.getLoginItemSettings({ path: loginPath });
+    const loginSettings = isMac
+      ? app.getLoginItemSettings()
+      : app.getLoginItemSettings({ path: loginPath });
+    const autoStartChecked = app.isPackaged ? !!loginSettings.openAtLogin : loadDesktopPrefs().autoStart;
     const isVisible = win && !win.isDestroyed() ? win.isVisible() : false;
     const contextMenu = Menu.buildFromTemplate([
       {
@@ -300,17 +395,9 @@ function createTray() {
       {
         label: isMac ? 'Start at Login' : 'Start with Windows',
         type: 'checkbox',
-        checked: !!loginSettings.openAtLogin,
+        checked: autoStartChecked,
         click: (item) => {
-          const targetPath = getLoginExecPath();
-          if (item.checked) {
-            app.setLoginItemSettings({ openAtLogin: true, path: targetPath });
-          } else {
-            app.setLoginItemSettings({ openAtLogin: false, path: targetPath });
-            if (targetPath !== process.execPath) {
-              app.setLoginItemSettings({ openAtLogin: false });
-            }
-          }
+          applyAutoStart(item.checked);
           rebuildTrayMenu();
         }
       },
@@ -341,6 +428,7 @@ app.whenReady().then(() => {
   if (isMac && app.dock) {
     app.dock.hide();
   }
+  syncAutoStartOnBoot();
   createWindow();
   createTray();
   registerToggleShortcut(activeShortcut);

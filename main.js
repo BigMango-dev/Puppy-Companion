@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut, powerMonitor } = require('electron');
+const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -16,6 +17,8 @@ let spanAllMonitors = !isMac;
 let activeShortcut = isMac ? 'Alt+Shift+P' : 'Alt+Space';
 let rebuildTrayMenu = null;
 let settleTimer = null;
+let wakeTimer1 = null;
+let wakeTimer2 = null;
 
 // Prevent multiple instances
 if (!app.requestSingleInstanceLock()) {
@@ -65,6 +68,39 @@ function getLoginExecPath() {
   return app.getPath('exe');
 }
 
+function cleanupStaleWinStartup(currentPath, enabled) {
+  // Older builds (main-v4 / main-v5 without setAppUserModelId) registered under "electron.app.Puppy Companion"
+  // or a different folder path. If left behind, Windows boots the OLD .exe first on login and single-instance
+  // lock blocks the NEW .exe! Clean up any stale Puppy Companion Run entries cleanly.
+  if (!isWin || !app.isPackaged) return;
+  const runKey = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+  const normCurrent = String(currentPath || '').trim().toLowerCase();
+
+  execFile('reg', ['query', runKey], { windowsHide: true }, (err, stdout) => {
+    if (err || !stdout) return;
+    const lines = String(stdout).split(/\r?\n/);
+    for (const line of lines) {
+      const m = line.match(/^\s{2,}(.+?)\s{2,}REG_(?:SZ|EXPAND_SZ)\s{2,}(.+)$/);
+      if (!m) continue;
+      const valName = m[1].trim();
+      const valData = m[2].trim();
+      const hay = (valName + ' ' + valData).toLowerCase();
+      const isOurs =
+        hay.includes('puppy companion') ||
+        hay.includes('puppycompanion') ||
+        hay.includes('puppy-companion');
+      if (!isOurs) continue;
+
+      const pointsToCurrent = normCurrent && valData.toLowerCase().includes(normCurrent);
+      // Remove if auto-start disabled, OR if it's a legacy key name or points to a different/old .exe path
+      const isLegacyKey = valName.toLowerCase() !== 'com.puppycompanion.desktop';
+      if (!enabled || !pointsToCurrent || isLegacyKey) {
+        execFile('reg', ['delete', runKey, '/v', valName, '/f'], { windowsHide: true }, () => {});
+      }
+    }
+  });
+}
+
 function applyAutoStart(enabled) {
   const prefs = loadDesktopPrefs();
   prefs.autoStart = !!enabled;
@@ -79,6 +115,7 @@ function applyAutoStart(enabled) {
       if (isMac) {
         app.setLoginItemSettings({ openAtLogin: true, openAsHidden: false });
       } else {
+        cleanupStaleWinStartup(targetPath, true);
         // Remove any stale temp-folder entry first, then register the real portable .exe path
         if (targetPath !== process.execPath) {
           app.setLoginItemSettings({ openAtLogin: false, path: process.execPath });
@@ -89,6 +126,7 @@ function applyAutoStart(enabled) {
       if (isMac) {
         app.setLoginItemSettings({ openAtLogin: false });
       } else {
+        cleanupStaleWinStartup(targetPath, false);
         app.setLoginItemSettings({ openAtLogin: false, path: targetPath });
         if (targetPath !== process.execPath) {
           app.setLoginItemSettings({ openAtLogin: false, path: process.execPath });
@@ -103,6 +141,8 @@ function syncAutoStartOnBoot() {
   const prefs = loadDesktopPrefs();
   if (prefs.autoStart) {
     applyAutoStart(true);
+  } else if (isWin && app.isPackaged) {
+    cleanupStaleWinStartup(getLoginExecPath(), false);
   }
 }
 
@@ -191,22 +231,22 @@ function getPhysicalDisplayInfo() {
   return { physUnion, physDisplays };
 }
 
-function buildLayoutPayload() {
+function buildLayoutPayload(resumed) {
   const { physUnion, physDisplays } = getPhysicalDisplayInfo();
   let winPhys = physUnion;
   if (win && !win.isDestroyed()) {
     winPhys = toPhysRect(win, win.getBounds());
   }
-  return { winPhys, displays: physDisplays };
+  return { winPhys, displays: physDisplays, resumed: !!resumed };
 }
 
-function sendDisplayLayout() {
+function sendDisplayLayout(resumed) {
   if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
-    win.webContents.send('display-layout', buildLayoutPayload());
+    win.webContents.send('display-layout', buildLayoutPayload(resumed));
   }
 }
 
-function positionWindow() {
+function positionWindow(resumed) {
   if (!win || win.isDestroyed()) return;
   const { physUnion } = getPhysicalDisplayInfo();
   const dipTarget = toDipRect(win, physUnion);
@@ -226,11 +266,32 @@ function positionWindow() {
     if (diff > 4) {
       win.setBounds(toDipRect(win, latest));
     }
-    sendDisplayLayout();
-    setTimeout(sendDisplayLayout, 120);
+    sendDisplayLayout(resumed);
+    setTimeout(() => sendDisplayLayout(resumed), 140);
   }, 90);
 
-  sendDisplayLayout();
+  sendDisplayLayout(resumed);
+}
+
+function handleSystemWake() {
+  if (!win || win.isDestroyed()) return;
+  if (wakeTimer1) clearTimeout(wakeTimer1);
+  if (wakeTimer2) clearTimeout(wakeTimer2);
+  // Give OS graphics/display subsystem a moment to finish waking up, then reposition & reset renderer physics clocks
+  wakeTimer1 = setTimeout(() => {
+    if (!win || win.isDestroyed()) return;
+    positionWindow(true);
+    if (win.isVisible()) {
+      win.setAlwaysOnTop(true, 'screen-saver');
+    }
+  }, 220);
+  wakeTimer2 = setTimeout(() => {
+    if (!win || win.isDestroyed()) return;
+    positionWindow(true);
+    if (win.isVisible()) {
+      win.setAlwaysOnTop(true, 'screen-saver');
+    }
+  }, 900);
 }
 
 function toggleWindowVisibility() {
@@ -238,7 +299,7 @@ function toggleWindowVisibility() {
   if (win.isVisible()) {
     win.hide();
   } else {
-    positionWindow();
+    positionWindow(true);
     win.showInactive();
     win.setAlwaysOnTop(true, 'screen-saver');
     if (win.webContents && !win.webContents.isDestroyed()) {
@@ -301,7 +362,8 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      backgroundThrottling: false
     }
   });
 
@@ -316,8 +378,8 @@ function createWindow() {
     win.setAlwaysOnTop(true, 'screen-saver');
     if (rebuildTrayMenu) rebuildTrayMenu();
   });
-  win.on('resize', sendDisplayLayout);
-  win.on('move', sendDisplayLayout);
+  win.on('resize', () => sendDisplayLayout(false));
+  win.on('move', () => sendDisplayLayout(false));
   win.webContents.on('did-finish-load', () => {
     positionWindow();
     if (win && !win.isDestroyed() && !win.isVisible()) {
@@ -341,7 +403,7 @@ function createTray() {
   const iconSize = isMac ? 18 : 16;
   const trayIcon = nativeImage.createFromPath(iconPath).resize({ width: iconSize, height: iconSize });
   tray = new Tray(trayIcon);
-  tray.setToolTip('Puppy Companion');
+  tray.setToolTip('Puppy Companion v' + app.getVersion());
 
   rebuildTrayMenu = () => {
     const loginPath = getLoginExecPath();
@@ -361,13 +423,26 @@ function createTray() {
         checked: spanAllMonitors,
         click: (item) => {
           spanAllMonitors = item.checked;
-          positionWindow();
+          positionWindow(true);
           rebuildTrayMenu();
         }
       },
       {
-        label: 'Reset Window Position',
-        click: () => positionWindow()
+        label: 'Reset Window & Physics',
+        click: () => {
+          positionWindow(true);
+          if (win && !win.isDestroyed() && win.isVisible()) {
+            win.setAlwaysOnTop(true, 'screen-saver');
+          }
+        }
+      },
+      {
+        label: 'Reload Companion',
+        click: () => {
+          if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
+            win.webContents.reloadIgnoringCache();
+          }
+        }
       },
       {
         label: 'Hide/Show Shortcut',
@@ -421,7 +496,7 @@ ipcMain.on('set-ignore-mouse', (_ev, ignore) => {
 });
 
 ipcMain.handle('get-display-layout', () => {
-  return buildLayoutPayload();
+  return buildLayoutPayload(false);
 });
 
 app.whenReady().then(() => {
@@ -432,9 +507,13 @@ app.whenReady().then(() => {
   createWindow();
   createTray();
   registerToggleShortcut(activeShortcut);
-  screen.on('display-added', positionWindow);
-  screen.on('display-removed', positionWindow);
-  screen.on('display-metrics-changed', positionWindow);
+  screen.on('display-added', () => positionWindow(true));
+  screen.on('display-removed', () => positionWindow(true));
+  screen.on('display-metrics-changed', () => positionWindow(true));
+  if (powerMonitor) {
+    powerMonitor.on('resume', handleSystemWake);
+    powerMonitor.on('unlock-screen', handleSystemWake);
+  }
 });
 
 app.on('will-quit', () => {
